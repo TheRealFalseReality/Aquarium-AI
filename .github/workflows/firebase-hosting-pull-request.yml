@@ -21,8 +21,8 @@ jobs:
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
-          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_FISH_AI_CE60C }}'
+          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_FISHAI_31D40 }}'
           projectId: fishai-31d40
           entryPoint: "./"
         env:
-          FIREBASE_CLI_EXPERIMENTS: webframeworks 
+          FIREBASE_CLI_EXPERIMENTS: webframeworks
