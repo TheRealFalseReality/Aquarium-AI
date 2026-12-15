@@ -5657,12 +5657,12 @@
   "@askAI": {
     "description": "Label for the Ask AI floating action button shown when a fish is selected in the browser"
   },
-  "tankAssistantPrompt": "Help me care for my {tankName} aquarium. It is a {waterType} tank with a volume of {volume}. It contains: {inhabitants}. Its latest recorded water readings are: {parameters}. Give practical advice based on these details, and point out when information is missing rather than assuming values.",
+  "tankAssistantPrompt": "Help me care for my {tankName} aquarium. Tank type and setup: {tankTypeContext}. Volume: {volume}. Inhabitants: {inhabitants}. Latest recorded water readings: {parameters}. Give practical advice based on these details, and point out when information is missing rather than assuming values.",
   "@tankAssistantPrompt": {
     "description": "Initial AI chat prompt containing aquarium details explicitly selected by the user from the home dashboard",
     "placeholders": {
       "tankName": {"type": "String"},
-      "waterType": {"type": "String"},
+      "tankTypeContext": {"type": "String"},
       "volume": {"type": "String"},
       "inhabitants": {"type": "String"},
       "parameters": {"type": "String"}

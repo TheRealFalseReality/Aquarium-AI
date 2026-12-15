@@ -1627,7 +1627,7 @@
   "@askAI": {
     "description": "Label for the Ask AI floating action button shown when a fish is selected in the browser"
   },
-  "tankAssistantPrompt": "Ayúdame a cuidar mi acuario {tankName}. Es un acuario de {waterType} con un volumen de {volume}. Contiene: {inhabitants}. Las últimas mediciones del agua registradas son: {parameters}. Ofrece consejos prácticos basados en estos datos e indica qué información falta en lugar de suponer valores.",
+  "tankAssistantPrompt": "Ayúdame a cuidar mi acuario {tankName}. Tipo y configuración del acuario: {tankTypeContext}. Volumen: {volume}. Habitantes: {inhabitants}. Últimas mediciones del agua registradas: {parameters}. Ofrece consejos prácticos basados en estos datos e indica qué información falta en lugar de suponer valores.",
   "askAIAboutFish": "Preguntar a la IA sobre un pez",
   "@askAIAboutFish": {
     "description": "Title of the species picker sheet before an AI fish info request"

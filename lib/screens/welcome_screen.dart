@@ -34,7 +34,9 @@ import '../services/in_app_review_service.dart';
 import '../services/in_app_update_service.dart';
 import '../services/remote_config_service.dart';
 import '../theme_provider.dart';
+import '../utils/dashboard_tank_selection.dart';
 import '../utils/tank_harmony_calculator.dart';
+import '../utils/tank_type_utils.dart';
 import '../widgets/ad_component.dart';
 import '../widgets/api_key_dialog.dart';
 import '../widgets/app_promotion_dialog.dart';
@@ -195,8 +197,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   String _version = '';
   bool _checkingUpdate = false;
 
-  // Store the random tank index to persist across rebuilds (e.g., theme changes)
-  int? _selectedTankIndex;
+  // Keep the selected tank stable across provider and theme rebuilds.
+  String? _selectedTankId;
 
   // Hidden feature card IDs
   Set<String> _hiddenFeatures = {};
@@ -2099,24 +2101,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
 
-    // Keep an explicit tank selection instead of choosing one at random.
-    Tank? randomTank;
-    if (tankCount > 0) {
-      // Initialize or validate the selected tank index
-      if (_selectedTankIndex == null || _selectedTankIndex! >= tankCount) {
-        _selectedTankIndex = 0;
-      }
-      randomTank = tankState.tanks[_selectedTankIndex!];
-    } else {
-      _selectedTankIndex = null;
-    }
+    final selectedTank = selectDashboardTank(tankState.tanks, _selectedTankId);
+    _selectedTankId = selectedTank?.id;
 
     // Get custom background photo if set
     TankPhoto? backgroundPhoto;
-    if (randomTank != null && randomTank.customBackgroundPhotoId != null) {
+    if (selectedTank != null && selectedTank.customBackgroundPhotoId != null) {
       try {
-        backgroundPhoto = randomTank.photos.firstWhere(
-          (photo) => photo.id == randomTank?.customBackgroundPhotoId,
+        backgroundPhoto = selectedTank.photos.firstWhere(
+          (photo) => photo.id == selectedTank.customBackgroundPhotoId,
         );
       } catch (e) {
         // Photo not found, use default
@@ -2125,14 +2118,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
     // Determine gradient colors based on tank type (matching tank management style)
     List<Color> gradientColors;
-    if (randomTank != null && randomTank.type == 'freshwater') {
+    if (selectedTank != null && selectedTank.type == 'freshwater') {
       // Freshwater: blue/cyan gradient
       gradientColors = [
         Colors.blue.shade400.withOpacity(0.15),
         Colors.cyan.shade300.withOpacity(0.15),
         cs.primaryContainer.withOpacity(0.5),
       ];
-    } else if (randomTank != null) {
+    } else if (selectedTank != null) {
       // Saltwater/Marine: indigo/purple gradient
       gradientColors = [
         Colors.indigo.shade400.withOpacity(0.15),
@@ -2278,38 +2271,33 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         ),
                       ),
                     ),
-                  ] else if (randomTank != null) ...[
+                  ] else if (selectedTank != null) ...[
                     if (tankCount > 1) ...[
                       DropdownButtonHideUnderline(
-                        child: DropdownButton<int>(
-                          value: _selectedTankIndex,
+                        child: DropdownButton<String>(
+                          value: selectedTank.id,
                           isExpanded: true,
                           icon: Icon(Icons.expand_more, color: cs.primary),
-                          items: [
-                            for (
-                              var index = 0;
-                              index < tankState.tanks.length;
-                              index++
-                            )
-                              DropdownMenuItem(
-                                value: index,
-                                child: Text(
-                                  tankState.tanks[index].name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                          items: tankState.tanks.map((tank) {
+                            return DropdownMenuItem(
+                              value: tank.id,
+                              child: Text(
+                                tank.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                          ],
-                          onChanged: (index) {
-                            if (index != null) {
-                              setState(() => _selectedTankIndex = index);
+                            );
+                          }).toList(),
+                          onChanged: (tankId) {
+                            if (tankId != null) {
+                              setState(() => _selectedTankId = tankId);
                             }
                           },
                         ),
                       ),
                       const SizedBox(height: 8),
                     ],
-                    _buildTankPreview(context, randomTank, cs),
+                    _buildTankPreview(context, selectedTank, cs),
                   ],
                 ],
               ),
@@ -2506,9 +2494,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    tank.type == 'freshwater'
-                        ? l10n.freshwater
-                        : l10n.saltwater,
+                    getTankTypeDisplayLabel(l10n, tank),
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: cs.onSurfaceVariant),
                   ),
@@ -2662,9 +2648,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 onPressed: () {
                   final prompt = l10n.tankAssistantPrompt(
                     tank.name,
-                    tank.type == 'freshwater'
-                        ? l10n.freshwater
-                        : l10n.saltwater,
+                    getTankTypeAiContext(tank),
                     volume,
                     inhabitants,
                     parameterSummary.isEmpty
