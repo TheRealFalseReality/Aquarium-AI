@@ -54,6 +54,9 @@ You can switch the active AI provider at any time in **Settings → AI Provider*
 
 Tank Management is the central hub for tracking your aquariums.
 
+The home screen shows My Tanks before promotions and tool cards. Tap it to open
+Tank Management, or create your first tank from the home screen.
+
 ### Creating a Tank
 
 1. Tap the **+** button (bottom-right).

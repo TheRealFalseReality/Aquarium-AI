@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme_colors.dart';
-import '../utils/api_error_handler.dart';
+import '../utils/markdown_style_utils.dart';
 import 'remove_ads_dialog.dart';
 
 /// Shows a modern, sleek dialog for AI errors.
@@ -139,9 +139,7 @@ class _AiErrorDialog extends StatelessWidget {
                 children: [
                   MarkdownBody(
                     data: errorMessage,
-                    styleSheet: MarkdownStyleSheet.fromTheme(
-                      Theme.of(context),
-                    ).copyWith(p: tt.bodyMedium),
+                    styleSheet: themedMarkdownStyleSheet(context),
                   ),
                   if (isRateLimitError) ...[
                     const SizedBox(height: 12),
@@ -192,10 +190,9 @@ class _AiErrorDialog extends StatelessWidget {
                             const SizedBox(height: 8),
                             MarkdownBody(
                               data: l10n.rateLimitSignInUpsellBody,
-                              styleSheet: MarkdownStyleSheet.fromTheme(
-                                Theme.of(context),
-                              ).copyWith(
-                                p: tt.bodySmall?.copyWith(
+                              styleSheet: themedMarkdownStyleSheet(
+                                context,
+                                paragraph: tt.bodySmall?.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
                               ),
@@ -251,10 +248,9 @@ class _AiErrorDialog extends StatelessWidget {
                           const SizedBox(height: 8),
                           MarkdownBody(
                             data: l10n.rateLimitFounderUpsellBody,
-                            styleSheet: MarkdownStyleSheet.fromTheme(
-                              Theme.of(context),
-                            ).copyWith(
-                              p: tt.bodySmall?.copyWith(
+                            styleSheet: themedMarkdownStyleSheet(
+                              context,
+                              paragraph: tt.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
                             ),
@@ -401,9 +397,8 @@ class _PerkRow extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
       ],

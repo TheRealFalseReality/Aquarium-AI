@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../constants.dart' show deepLinkHost, deepLinkScheme;
 import 'analytics_service.dart';

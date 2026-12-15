@@ -63,7 +63,7 @@ android {
     defaultConfig {
         applicationId = "com.cca.fishai"
         minSdk = maxOf(flutter.minSdkVersion, 21)
-        targetSdk = maxOf(flutter.targetSdkVersion, 35)
+        targetSdk = maxOf(flutter.targetSdkVersion, 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Facebook SDK requires the App ID and Client Token at native build time.

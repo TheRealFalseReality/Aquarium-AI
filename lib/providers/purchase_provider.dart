@@ -104,6 +104,10 @@ class PurchaseNotifier extends StateNotifier<PurchaseState> {
     _init();
   }
 
+  @visibleForTesting
+  PurchaseNotifier.test(super.initialState)
+    : _service = const PurchaseService();
+
   Future<void> _init() async {
     // Load persisted "ads removed" state immediately.
     final prefs = await SharedPreferences.getInstance();
@@ -146,14 +150,15 @@ class PurchaseNotifier extends StateNotifier<PurchaseState> {
       }
     }
 
-    _cloudProfileSubscription = ProfileService.currentUserProfileStream().listen(
-      (profile) {
-        _handleCloudProfileUpdate(profile);
-      },
-      onError: (Object error) {
-        PurchaseService.log('Cloud founder profile stream error: $error');
-      },
-    );
+    _cloudProfileSubscription = ProfileService.currentUserProfileStream()
+        .listen(
+          (profile) {
+            _handleCloudProfileUpdate(profile);
+          },
+          onError: (Object error) {
+            PurchaseService.log('Cloud founder profile stream error: $error');
+          },
+        );
   }
 
   Future<void> _handleCloudProfileUpdate(UserProfile? profile) async {
