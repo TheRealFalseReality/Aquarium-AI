@@ -1217,7 +1217,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
                       if (tankState.isLoading)
                         const Center(child: CircularProgressIndicator())
-                      else if (tankState.error != null)
+                      else if (tankState.error != null &&
+                          tankState.tanks.isEmpty)
                         Text(l10n.errorLoadingTanks)
                       else
                         _buildMyTanksSection(
@@ -2461,9 +2462,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     for (final parameter in parametersByDate) {
       latestByType.putIfAbsent(parameter.parameterType, () => parameter);
     }
-    final latestParameters = [...tank.waterParameters]
-      ..sort((a, b) => b.dateRecorded.compareTo(a.dateRecorded));
-    final parameterSummary = latestParameters
+    final parameterSummary = latestByType.values
         .take(5)
         .map(
           (parameter) =>
