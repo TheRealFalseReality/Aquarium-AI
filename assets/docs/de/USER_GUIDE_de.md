@@ -22,6 +22,28 @@ wie Sie es optimal nutzen können.
 13. [Analyse-Historie](#analyse-historie)
 14. [Community](#community)
 15. [Einstellungen & Erscheinungsbild](#einstellungen--erscheinungsbild)
+16. [Navigation](#navigation)
+
+---
+
+## Navigation
+
+Auf Smartphones bietet die untere Leiste und auf breiten Bildschirmen die
+Navigationsleiste fünf Ziele: Start, Tools & Ressourcen, KI oder Meine Aquarien,
+Community und Mein Profil. Standardmäßig öffnet das mittlere Ziel ohne Aquarium
+die KI und mit Aquarium die Tankverwaltung. Beide sind über Start erreichbar,
+sofern KI aktiviert ist.
+
+Öffne das Drei-Punkte-Menü in der App-Leiste und wähle **Navigation anpassen**,
+um jede Position zu ändern. Ein bereits gewähltes Ziel tauscht die Positionen.
+Speichere die Änderungen oder stelle die adaptive Standardnavigation wieder
+her. Eigene Positionen bleiben bei Änderungen der Aquariumanzahl erhalten.
+Das Menü bietet immer **Einstellungen** und **Tools & Ressourcen**, auch wenn
+sie nicht in der Navigationsleiste stehen.
+
+Tools & Ressourcen enthält weitere Werkzeuge und Anleitungen. Bisherige
+Founder-Anpassungen der Seitenleiste bestimmen dort weiterhin Reihenfolge und
+Sichtbarkeit der entsprechenden Einträge.
 
 ---
 
@@ -55,7 +77,7 @@ wechseln.
 
 ## Tankverwaltung
 
-**Route:** Hauptmenü → *Tankverwaltung*
+**Route:** Tools & Ressourcen → *Tankverwaltung*
 
 Die Tankverwaltung ist die zentrale Anlaufstelle für die Verfolgung Ihrer Aquarien.
 
@@ -136,7 +158,7 @@ Speichern Sie Ihre Daten sicher in der Cloud, verknüpft mit Ihrem Konto. Erford
 
 ## AI-Kompatibilitäts-Tool
 
-**Route:** Hauptmenü → *AI-Kompatibilitäts-Tool*
+**Route:** Tools & Ressourcen → *AI-Kompatibilitäts-Tool*
 **Erfordert:** API-Schlüssel oder kostenlose Stufe
 
 Das Kompatibilitäts-Tool ermöglicht es Ihnen, Arten aus einer Datenbank mit über 69
@@ -165,7 +187,7 @@ Der Bericht enthält:
 
 ## AI-Chatbot
 
-**Route:** Hauptmenü → *AI-Chatbot*
+**Route:** Tools & Ressourcen → *AI-Chatbot*
 **Erfordert:** API-Schlüssel oder kostenlose Stufe
 
 Der Chatbot ist ein universeller Aquarium-Assistent. Fragen Sie alles über Fischpflege,
@@ -196,7 +218,7 @@ AI-Tools:
 
 ## Foto-Analysator
 
-**Route:** AI-Chatbot → *Foto-Analysator-Chip* oder Hauptmenü → *Foto-Analysator*
+**Route:** AI-Chatbot → *Foto-Analysator-Chip* oder Tools & Ressourcen → *Foto-Analysator*
 
 **Erfordert:** API-Schlüssel oder kostenlose Stufe (Gemini oder OpenAI für beste
 Ergebnisse)
@@ -277,7 +299,7 @@ Erstellen Sie Automatisierungsskripte für Aquariumcontroller (z. B. Apex, GHL, 
 
 ## AI-Besatz-Assistent
 
-**Route:** Hauptmenü → *AI-Besatz-Assistent*
+**Route:** Tools & Ressourcen → *AI-Besatz-Assistent*
 **Erfordert:** API-Schlüssel oder kostenlose Stufe
 
 Erhalten Sie personalisierte Besatzempfehlungen für einen neuen oder bestehenden Tank.
@@ -299,7 +321,7 @@ sowie Anleitung zur Besatzdichte.
 
 ## Aquarium-Rechner
 
-**Route:** Hauptmenü → *Rechner*
+**Route:** Tools & Ressourcen → *Rechner*
 
 Eine Reihe von Offline-Sofortrechner – kein API-Schlüssel erforderlich.
 
@@ -312,7 +334,7 @@ Eine Reihe von Offline-Sofortrechner – kein API-Schlüssel erforderlich.
 
 ### Tankvolumen-Rechner
 
-**Route:** Hauptmenü → *Tankvolumen-Rechner*
+**Route:** Tools & Ressourcen → *Tankvolumen-Rechner*
 
 Berechnen Sie das Wasservolumen von rechteckigen, zylindrischen oder sechseckigen
 Tanks anhand innerer Abmessungen.
@@ -385,7 +407,7 @@ nachzuverfolgen.
 
 ## Analyse-Historie
 
-**Route:** Hauptmenü → *Analyse-Historie*
+**Route:** Tools & Ressourcen → *Analyse-Historie*
 
 Jedes AI-Ergebnis (Kompatibilitätsbericht, Besatzempfehlung, Wasserparameter-Analyse,
 Fisch-Info, Fotoanalyse) wird hier automatisch gespeichert.
@@ -398,7 +420,7 @@ Fisch-Info, Fotoanalyse) wird hier automatisch gespeichert.
 
 ## Community
 
-**Route:** Hauptmenü → *Community*
+**Route:** Tools & Ressourcen → *Community*
 
 Beiträge anderer Aquarium AI-Benutzer durchsuchen und teilen. Anmelden (anonym oder
 mit Google/Facebook), um Beiträge zu verfassen, zu kommentieren, zu reagieren und
@@ -427,7 +449,7 @@ Push-ähnliche Hinweise, wenn jemand Ihren Community-Beitrag **liked**,
 
 ## Einstellungen & Erscheinungsbild
 
-**Route:** Hauptmenü → *Einstellungen*
+**Route:** Tools & Ressourcen → *Einstellungen*
 
 | Einstellung | Beschreibung |
 | ----------- | ------------ |
@@ -462,7 +484,7 @@ Wenn aktiviert, lädt die App beim Start automatisch ein Cloud-Backup hoch, sofe
 
 ### Erscheinungsbild
 
-**Route:** Hauptmenü → *Erscheinungsbild* (oder Einstellungen → Erscheinungsbild)
+**Route:** Tools & Ressourcen → *Erscheinungsbild* (oder Einstellungen → Erscheinungsbild)
 
 - Aus **15 Farbthemen** wählen, einschließlich Material You (dynamische Farbe aus
   Ihrem Hintergrundbild)

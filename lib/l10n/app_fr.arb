@@ -2006,11 +2006,11 @@
   "@customizeWelcomeCardsDesc": {
     "description": "Description for welcome card customization"
   },
-  "customizeSidebar": "Personnaliser la barre latérale",
+  "customizeSidebar": "Personnaliser les outils et ressources",
   "@customizeSidebar": {
     "description": "Title for sidebar menu customization"
   },
-  "customizeSidebarDesc": "Réorganiser et afficher/masquer les éléments du menu latéral",
+  "customizeSidebarDesc": "Réorganiser et afficher ou masquer les outils et ressources",
   "@customizeSidebarDesc": {
     "description": "Description for sidebar customization"
   },
@@ -2046,7 +2046,7 @@
   "@unlockAllFeatures": {
     "description": "CTA button label to purchase founder status"
   },
-  "sidebarMenuItems": "Éléments du menu latéral",
+  "sidebarMenuItems": "Outils et ressources",
   "@sidebarMenuItems": {
     "description": "Title for sidebar menu items configuration"
   },
@@ -2340,5 +2340,13 @@
   "haSourceEntity": "Entité source",
   "haCustomNameHint": "Nom personnalisé (laisser vide pour par défaut)",
   "haDecimalPoints": "Décimales à afficher",
-  "haDone": "Terminé"
+  "haDone": "Terminé",
+  "navigationHome": "Accueil",
+  "navigationCustomize": "Personnaliser la navigation",
+  "navigationCustomizeHint": "Choisissez une destination pour chaque position. Si elle est déjà sélectionnée, les positions sont échangées.",
+  "navigationResetDefault": "Rétablir la navigation adaptative",
+  "navigationSaveError": "Impossible d'enregistrer la navigation. Réessayez.",
+  "navigationLoadError": "Impossible de charger ou d'enregistrer la navigation. Vérifiez vos paramètres.",
+  "navigationAiDisabled": "Activez l'IA dans les paramètres pour utiliser cette fonction.",
+  "navigationPosition": "Position {number}"
 }

@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
-import 'widgets/app_drawer.dart';
-import 'widgets/gradient_text.dart';
+import 'widgets/adaptive_navigation_shell.dart';
 
 class MainLayout extends StatelessWidget {
   final Widget child;
@@ -23,40 +22,42 @@ class MainLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final shell = NavigationShellScope.maybeOf(context);
     return Scaffold(
       appBar: AppBar(
-        title: GestureDetector(
-          onTap: () {
-            Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-          },
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset('assets/images/system/AquaAi Logo.png', height: 40),
-              const SizedBox(width: 12),
-              Flexible(
-                child: GradientText(
-                  l10n.appTitle,
-                  style: const TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  gradient: LinearGradient(
-                    colors: [
-                      Theme.of(context).colorScheme.primary,
-                      Theme.of(context).colorScheme.secondary,
-                    ],
-                  ),
-                ),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          ...?actions,
+          PopupMenuButton<String>(
+            tooltip: l10n.more,
+            onSelected: (value) {
+              switch (value) {
+                case 'settings':
+                  Navigator.pushNamed(context, '/settings');
+                  break;
+                case 'tools':
+                  Navigator.pushNamed(context, '/tools');
+                  break;
+                case 'customize':
+                  shell?.customize();
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'settings', child: Text(l10n.settings)),
+              PopupMenuItem(
+                value: 'tools',
+                child: Text(l10n.toolsAndResources),
               ),
+              if (shell != null)
+                PopupMenuItem(
+                  value: 'customize',
+                  child: Text(l10n.navigationCustomize),
+                ),
             ],
           ),
-        ),
-        centerTitle: true,
-        actions: actions,
-        // toolbarHeight: 60,
+        ],
       ),
-      drawer: AppDrawer(),
       body: child,
       bottomNavigationBar: bottomNavigationBar,
       floatingActionButton: floatingActionButton,

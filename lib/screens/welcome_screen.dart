@@ -1188,10 +1188,25 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.all(24.0),
+                padding: EdgeInsets.symmetric(
+                  horizontal: max(
+                    24,
+                    (MediaQuery.sizeOf(context).width - 1120) / 2,
+                  ),
+                  vertical: 24,
+                ),
                 child: Center(
                   child: Column(
                     children: <Widget>[
+                      if (!tankState.isLoading && tankCount > 0) ...[
+                        _buildMyTanksSection(
+                          context,
+                          tankState,
+                          tankCount,
+                          fishData,
+                        ),
+                        const SizedBox(height: 24),
+                      ],
                       if (!_hideWelcomeHeader) ...[
                         Stack(
                           alignment: Alignment.center,
@@ -1222,13 +1237,35 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       else if (tankState.error != null &&
                           tankState.tanks.isEmpty)
                         Text(l10n.errorLoadingTanks)
-                      else
+                      else if (tankCount == 0) ...[
+                        if (appSettings.enableAI) ...[
+                          Card(
+                            elevation: 0,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            child: ListTile(
+                              leading: const SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: Icon(Icons.auto_awesome_outlined),
+                              ),
+                              title: Text(l10n.aiChatbot),
+                              subtitle: Text(l10n.aiChatbotDrawerDescription),
+                              trailing: const Icon(Icons.arrow_forward),
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/chatbot'),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
                         _buildMyTanksSection(
                           context,
                           tankState,
                           tankCount,
                           fishData,
                         ),
+                      ],
                       const SizedBox(height: 16),
 
                       // Documentation & Guides promo card (first launch, auto-dismissed after 7 days)

@@ -581,14 +581,14 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
             columnCount,
             adsRemoved: adsRemoved,
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
       );
     }
 
     // Use list layout for mobile devices with native ads
     return ListView.builder(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: _calculateListItemCount(sortedTanks.length),
       itemBuilder: (context, index) {
         return _buildListItem(
@@ -930,18 +930,18 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with 3-dot menu
-          Row(
+          Text(
+            '${l10n.myTanks} ($tankCount)',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  '${l10n.myTanks} ($tankCount)',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
               // Sort & Filter & View menu (with optional first-launch pulse animation)
               _showSortFilterAttention
                   ? _PulseRingWidget(
@@ -1079,8 +1079,6 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                             : null,
                       ),
                     ),
-              const SizedBox(width: 8),
-
               // Global notifications button
               IconButton(
                 icon: const Icon(Icons.notifications_outlined),
@@ -1718,17 +1716,15 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
       }
     }
 
-    // AI-inspired gradient colors based on tank type
+    // Keep the card tied to the selected app theme in both light and dark mode.
     final gradientColors = tank.type == 'freshwater'
         ? [
-            Colors.blue.shade400.withOpacity(0.15),
-            Colors.cyan.shade300.withOpacity(0.15),
-            cs.primaryContainer.withOpacity(0.5),
+            cs.surfaceContainerLow,
+            cs.primaryContainer.withOpacity(0.35),
           ]
         : [
-            Colors.indigo.shade400.withOpacity(0.15),
-            Colors.purple.shade300.withOpacity(0.15),
-            cs.secondaryContainer.withOpacity(0.5),
+            cs.surfaceContainerLow,
+            cs.secondaryContainer.withOpacity(0.35),
           ];
 
     // Build the tank icon widget (reused in both list and grid headers)
@@ -1736,41 +1732,15 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        gradient:
-            tank.customIconCodePoint == null && tank.customIconPhotoId == null
-            ? LinearGradient(
-                colors: tank.type == 'freshwater'
-                    ? [Colors.blue.shade300, Colors.cyan.shade400]
-                    : [Colors.indigo.shade300, Colors.purple.shade400],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : null,
-        color:
-            tank.customIconCodePoint == null && tank.customIconPhotoId != null
-            ? Colors.grey.shade300
-            : null,
+        color: tank.type == 'freshwater'
+            ? cs.primaryContainer
+            : cs.secondaryContainer,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: (tank.type == 'freshwater' ? Colors.blue : Colors.purple)
-                .withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: tank.customIconCodePoint != null
           ? Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: tank.type == 'freshwater'
-                      ? [Colors.blue.shade300, Colors.cyan.shade400]
-                      : [Colors.indigo.shade300, Colors.purple.shade400],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
@@ -1779,7 +1749,9 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                         ? Icons.water_drop
                         : Icons.waves),
                 size: 24,
-                color: Colors.white,
+                color: tank.type == 'freshwater'
+                    ? cs.onPrimaryContainer
+                    : cs.onSecondaryContainer,
               ),
             )
           : (tank.customIconPhotoId != null
@@ -1802,7 +1774,9 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                                                 ? Icons.water_drop
                                                 : Icons.waves,
                                             size: 24,
-                                            color: Colors.white,
+                                            color: tank.type == 'freshwater'
+                                                ? cs.onPrimaryContainer
+                                                : cs.onSecondaryContainer,
                                           ),
                                     )
                                   : Image.file(
@@ -1814,7 +1788,9 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                                     ? Icons.water_drop
                                     : Icons.waves,
                                 size: 24,
-                                color: Colors.white,
+                                color: tank.type == 'freshwater'
+                                    ? cs.onPrimaryContainer
+                                    : cs.onSecondaryContainer,
                               );
                       } catch (e) {
                         return Icon(
@@ -1822,7 +1798,9 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                               ? Icons.water_drop
                               : Icons.waves,
                           size: 24,
-                          color: Colors.white,
+                          color: tank.type == 'freshwater'
+                              ? cs.onPrimaryContainer
+                              : cs.onSecondaryContainer,
                         );
                       }
                     }(),
@@ -1834,7 +1812,9 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                           ? Icons.water_drop
                           : Icons.waves,
                       size: 24,
-                      color: Colors.white,
+                      color: tank.type == 'freshwater'
+                          ? cs.onPrimaryContainer
+                          : cs.onSecondaryContainer,
                     ),
                   )),
     );
@@ -2078,7 +2058,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
     return Container(
       margin: (isLargeScreen || appSettings.tankGridLayout)
           ? EdgeInsets.zero
-          : const EdgeInsets.only(bottom: 12.0),
+          : const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         gradient: backgroundPhoto == null
             ? LinearGradient(
@@ -2094,11 +2074,6 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                           as ImageProvider
                     : FileImage(File((backgroundPhoto.imagePath ?? backgroundPhoto.imageUrl)!)),
                 fit: BoxFit.cover,
-                opacity: 0.8,
-                colorFilter: ColorFilter.mode(
-                  Colors.black.withOpacity(0.3),
-                  BlendMode.darken,
-                ),
                 onError: (exception, stackTrace) {
                   debugPrint(
                     'Error loading tank background photo: $exception',
@@ -2108,20 +2083,20 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
             : null,
         color: backgroundPhoto != null ? cs.surfaceContainerHighest : null,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: cs.outlineVariant.withOpacity(0.3),
-          width: 1.5,
-        ),
+        border: Border.all(color: cs.outlineVariant.withOpacity(0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: cs.shadow.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Material(
-        color: Colors.transparent,
+        color: backgroundPhoto == null
+            ? Colors.transparent
+            : cs.surface.withOpacity(0.82),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             InkWell(
@@ -2135,7 +2110,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
               },
               child: Padding(
                 padding: isGridMode
-                    ? const EdgeInsets.all(12.0)
+                    ? const EdgeInsets.fromLTRB(12, 48, 12, 12)
                     : const EdgeInsets.all(18.0),
                 child: Column(
                   crossAxisAlignment: isGridMode
@@ -2181,14 +2156,16 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                                       style: const TextStyle(fontSize: 12),
                                     ),
                                   ),
-                                  Text(
-                                    typeLabel,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: cs.primary,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                  Flexible(
+                                    child: Text(
+                                      typeLabel,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context).textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: cs.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -2237,15 +2214,17 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                                             style: const TextStyle(fontSize: 12),
                                           ),
                                         ),
-                                        Text(
-                                          typeLabel,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: cs.primary,
-                                                fontWeight: FontWeight.w600,
-                                              ),
+                                        Flexible(
+                                          child: Text(
+                                            typeLabel,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color: cs.primary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
                                         ),
                                       ],
                                     );
@@ -2353,42 +2332,46 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                                   const SizedBox(width: 6),
                                   if (isGridMode) ...[
                                     // 2-line layout in grid mode
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${_getTotalInhabitantCount(tank.inhabitants)} inhabitant${_getTotalInhabitantCount(tank.inhabitants) == 1 ? '' : 's'}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w600,
-                                                color: cs.onPrimaryContainer,
-                                              ),
-                                        ),
-                                        Text(
-                                          '${_groupInhabitantsByFishType(tank.inhabitants).length} type${_groupInhabitantsByFishType(tank.inhabitants).length == 1 ? '' : 's'}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w600,
-                                                color: cs.onPrimaryContainer,
-                                              ),
-                                        ),
-                                      ],
+                                    Flexible(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${_getTotalInhabitantCount(tank.inhabitants)} inhabitant${_getTotalInhabitantCount(tank.inhabitants) == 1 ? '' : 's'}',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: cs.onPrimaryContainer,
+                                                ),
+                                          ),
+                                          Text(
+                                            '${_groupInhabitantsByFishType(tank.inhabitants).length} type${_groupInhabitantsByFishType(tank.inhabitants).length == 1 ? '' : 's'}',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: cs.onPrimaryContainer,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ] else ...[
-                                    Text(
-                                      '${_getTotalInhabitantCount(tank.inhabitants)} inhabitant${_getTotalInhabitantCount(tank.inhabitants) == 1 ? '' : 's'}, ${_groupInhabitantsByFishType(tank.inhabitants).length} type${_groupInhabitantsByFishType(tank.inhabitants).length == 1 ? '' : 's'}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            color: cs.onPrimaryContainer,
-                                          ),
+                                    Flexible(
+                                      child: Text(
+                                        '${_getTotalInhabitantCount(tank.inhabitants)} inhabitant${_getTotalInhabitantCount(tank.inhabitants) == 1 ? '' : 's'}, ${_groupInhabitantsByFishType(tank.inhabitants).length} type${_groupInhabitantsByFishType(tank.inhabitants).length == 1 ? '' : 's'}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color: cs.onPrimaryContainer,
+                                            ),
+                                      ),
                                     ),
                                   ],
                                 ],
@@ -2414,13 +2397,15 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                             color: cs.onSurfaceVariant,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            'Tank Photos (${tank.photos.length})',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: cs.onSurfaceVariant,
-                                ),
+                          Flexible(
+                            child: Text(
+                              'Tank Photos (${tank.photos.length})',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                            ),
                           ),
                         ],
                       ),
@@ -2566,13 +2551,15 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                                   color: onTagColor,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  tag.name,
-                                  style: Theme.of(context).textTheme.labelSmall
-                                      ?.copyWith(
-                                        color: onTagColor,
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                                Flexible(
+                                  child: Text(
+                                    tag.name,
+                                    style: Theme.of(context).textTheme.labelSmall
+                                        ?.copyWith(
+                                          color: onTagColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -2593,122 +2580,27 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                       hideQuickLogs: appSettings.tankHideQuickLogs,
                     ),
 
-                    // Action buttons - hidden in grid mode (accessible via 3-dot menu)
-                    if (!isGridMode) ...[
-                      Row(
-                        children: [
-                          // AI stocking button - conditionally shown based on app settings
-                          if (tank.inhabitants.isNotEmpty &&
-                              appSettings.enableAI &&
-                              appSettings.showStockingButton)
-                            Expanded(
-                              child: Container(
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.purple.shade400,
-                                      Colors.blue.shade500,
-                                      Colors.cyan.shade400,
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.purple.withOpacity(0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: ElevatedButton.icon(
-                                  onPressed: () =>
-                                      _getTankStockingRecommendations(tank),
-                                  icon: const Icon(
-                                    Icons.auto_awesome,
-                                    size: 16,
-                                  ),
-                                  label: Text(
-                                    'Stocking Ideas',
-                                    style: TextStyle(
-                                      fontSize: isLargeScreen ? 13 : 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    foregroundColor: Colors.white,
-                                    shadowColor: Colors.transparent,
-                                    elevation: 0,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (tank.inhabitants.isNotEmpty &&
-                              appSettings.enableAI &&
-                              appSettings.showStockingButton)
-                            const SizedBox(width: 8),
-                          // AI compatibility analysis button
-                          if (tank.inhabitants.isNotEmpty &&
-                              appSettings.enableAI &&
-                              appSettings.showStockingButton)
-                            Expanded(
-                              child: Container(
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.teal.shade400,
-                                      Colors.green.shade500,
-                                      Colors.cyan.shade300,
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.teal.withOpacity(0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: ElevatedButton.icon(
-                                  onPressed: () =>
-                                      _getTankCompatibilityAnalysis(tank),
-                                  icon: const Icon(Icons.biotech, size: 16),
-                                  label: Text(
-                                    'Compatibility',
-                                    style: TextStyle(
-                                      fontSize: isLargeScreen ? 13 : 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    foregroundColor: Colors.white,
-                                    shadowColor: Colors.transparent,
-                                    elevation: 0,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
+                    // The same actions remain available in the grid menu.
+                    if (!isGridMode &&
+                        tank.inhabitants.isNotEmpty &&
+                        appSettings.enableAI &&
+                        appSettings.showStockingButton) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => _getTankStockingRecommendations(tank),
+                          icon: const Icon(Icons.auto_awesome, size: 18),
+                          label: Text(AppLocalizations.of(context)!.getStockingIdeas),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _getTankCompatibilityAnalysis(tank),
+                          icon: const Icon(Icons.biotech, size: 18),
+                          label: Text(AppLocalizations.of(context)!.compatibilityAnalysis),
+                        ),
                       ),
                     ],
 

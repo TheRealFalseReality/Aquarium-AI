@@ -6079,11 +6079,11 @@
   "@customizeWelcomeCardsDesc": {
     "description": "Description for welcome card customization"
   },
-  "customizeSidebar": "Customize Sidebar",
+  "customizeSidebar": "Customize Tools & Resources",
   "@customizeSidebar": {
     "description": "Title for sidebar menu customization"
   },
-  "customizeSidebarDesc": "Rearrange and show/hide sidebar menu items",
+  "customizeSidebarDesc": "Rearrange and show or hide items in Tools & Resources",
   "@customizeSidebarDesc": {
     "description": "Description for sidebar customization"
   },
@@ -6119,7 +6119,7 @@
   "@unlockAllFeatures": {
     "description": "CTA button label to purchase founder status"
   },
-  "sidebarMenuItems": "Sidebar Menu Items",
+  "sidebarMenuItems": "Tools & Resources Items",
   "@sidebarMenuItems": {
     "description": "Title for sidebar menu items configuration"
   },
@@ -6575,5 +6575,21 @@
   "haDecimalPoints": "Decimal Points to Display",
   "@haDecimalPoints": { "description": "Label for decimal points field" },
   "haDone": "Done",
-  "@haDone": { "description": "Done button" }
+  "@haDone": { "description": "Done button" },
+  "navigationHome": "Home",
+  "@navigationHome": { "description": "Home navigation destination" },
+  "navigationCustomize": "Customize navigation",
+  "@navigationCustomize": { "description": "Opens the navigation customization dialog" },
+  "navigationCustomizeHint": "Choose a destination for each position. Selecting an existing destination swaps the two positions.",
+  "@navigationCustomizeHint": { "description": "Instructions for customizing navigation positions" },
+  "navigationResetDefault": "Reset to adaptive default",
+  "@navigationResetDefault": { "description": "Restores the default adaptive navigation layout" },
+  "navigationSaveError": "Couldn't save navigation settings. Please try again.",
+  "@navigationSaveError": { "description": "Error when navigation settings could not be saved" },
+  "navigationLoadError": "Navigation settings could not be loaded or saved. Review your navigation settings.",
+  "@navigationLoadError": { "description": "Error when navigation preferences could not be loaded" },
+  "navigationAiDisabled": "Enable AI in Settings to use this feature.",
+  "@navigationAiDisabled": { "description": "Message when an AI destination is disabled in settings" },
+  "navigationPosition": "Position {number}",
+  "@navigationPosition": { "description": "Label for a customizable navigation position", "placeholders": { "number": { "type": "int" } } }
 }

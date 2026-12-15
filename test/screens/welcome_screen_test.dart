@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:fish_ai/models/tank.dart';
 import 'package:fish_ai/screens/changelog_screen.dart';
 import 'package:fish_ai/screens/fish_compatibility_screen.dart';
 import 'package:fish_ai/screens/welcome_screen.dart';
@@ -29,6 +32,9 @@ void main() {
     });
 
     testWidgets('WelcomeScreen UI Test', (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -49,14 +55,16 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Verify that the 'Aquarium AI' title is displayed.
-      expect(find.text('Aquarium AI'), findsOneWidget);
+      // The app bar shows the current screen title.
+      expect(find.text('Welcome'), findsWidgets);
 
       // Tap on the 'AI Compatibility Tool' card and verify that it navigates to the correct screen.
       await tester.ensureVisible(find.text('AI Compatibility Tool'));
       await tester.tap(find.text('AI Compatibility Tool'));
       await tester.pumpAndSettle();
       expect(find.byType(FishCompatibilityScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('WelcomeScreen shows My Tanks section', (
@@ -86,11 +94,50 @@ void main() {
 
       // Should show call-to-action button
       expect(find.text('Create Your First Tank'), findsOneWidget);
+      expect(find.text('AI Chatbot'), findsWidgets);
+      expect(
+        tester.getTopLeft(find.text('AI Chatbot').first).dy,
+        lessThan(tester.getTopLeft(find.text('Create Your First Tank')).dy),
+      );
 
       expect(
         tester.getTopLeft(find.text('Create Your First Tank')).dy,
         lessThan(tester.getTopLeft(find.byTooltip('Filter Cards')).dy),
       );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('saved tanks appear before the welcome header', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'user_tanks': jsonEncode([
+          Tank.create(name: 'Display Reef', type: 'marine').toJson(),
+        ]),
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: true, isLoading: false),
+              ),
+            ),
+          ],
+          child: _localizedApp(home: const WelcomeScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Display Reef'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Display Reef')).dy,
+        lessThan(
+          tester.getTopLeft(
+            find.text('Your intelligent assistant for all things aquatic.'),
+          ).dy,
+        ),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Promotion dialog resets after 48 hours', (

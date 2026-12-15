@@ -22,6 +22,27 @@ comment en tirer le meilleur parti.
 13. [Historique des analyses](#historique-des-analyses)
 14. [Communauté](#communauté)
 15. [Paramètres et apparence](#paramètres-et-apparence)
+16. [Navigation](#navigation)
+
+---
+
+## Navigation
+
+La barre inférieure sur téléphone et le rail sur grand écran proposent cinq
+accès : Accueil, Outils & Ressources, IA ou Mes bacs, Communauté et Mon profil.
+Par défaut, le centre ouvre l'IA si vous n'avez aucun bac et Mes bacs sinon.
+Les deux restent accessibles depuis l'accueil lorsque l'IA est activée.
+
+Ouvrez le menu à trois points dans la barre supérieure et choisissez
+**Personnaliser la navigation** pour modifier chaque position. Choisir une
+destination déjà utilisée échange les positions. Enregistrez vos choix ou
+rétablissez la navigation adaptative. Les choix personnalisés ne changent pas
+lorsque le nombre de bacs change. Le menu donne toujours accès aux **Paramètres**
+et aux **Outils & Ressources**, même sans ces raccourcis dans la navigation.
+
+Outils & Ressources regroupe les autres outils et guides. Les personnalisations
+Founder de l'ancienne barre latérale continuent de régler l'ordre et la
+visibilité des éléments correspondants.
 
 ---
 
@@ -54,7 +75,7 @@ Vous pouvez changer le fournisseur AI actif à tout moment dans
 
 ## Gestion des bacs
 
-**Route :** Menu principal → *Gestion des bacs*
+**Route :** Outils & Ressources → *Gestion des bacs*
 
 La gestion des bacs est le hub central pour suivre vos aquariums.
 
@@ -138,7 +159,7 @@ Sauvegardez vos données en toute sécurité dans le cloud, liées à votre comp
 
 ## Outil de compatibilité AI
 
-**Route :** Menu principal → *Outil de compatibilité AI*
+**Route :** Outils & Ressources → *Outil de compatibilité AI*
 **Nécessite :** Clé API ou niveau gratuit
 
 L'outil de compatibilité vous permet de sélectionner des espèces dans une base de
@@ -167,7 +188,7 @@ Le rapport comprend :
 
 ## Chatbot AI
 
-**Route :** Menu principal → *Chatbot AI*
+**Route :** Outils & Ressources → *Chatbot AI*
 **Nécessite :** Clé API ou niveau gratuit
 
 Le Chatbot est un assistant d'aquarium polyvalent. Posez n'importe quelle question sur
@@ -200,7 +221,7 @@ outils AI spécialisés :
 
 ## Analyseur de photos
 
-**Route :** Chatbot AI → *Chip Analyseur de photos* ou Menu principal →
+**Route :** Chatbot AI → *Chip Analyseur de photos* ou Outils & Ressources →
 *Analyseur de photos*
 
 **Nécessite :** Clé API ou niveau gratuit (Gemini ou OpenAI pour de meilleurs résultats)
@@ -282,7 +303,7 @@ Hydros).
 
 ## Assistant de peuplement AI
 
-**Route :** Menu principal → *Assistant de peuplement AI*
+**Route :** Outils & Ressources → *Assistant de peuplement AI*
 **Nécessite :** Clé API ou niveau gratuit
 
 Obtenez des recommandations de peuplement personnalisées pour un bac nouveau ou
@@ -304,7 +325,7 @@ plus des conseils sur la densité de peuplement.
 
 ## Calculateurs d'aquarium
 
-**Route :** Menu principal → *Calculateurs*
+**Route :** Outils & Ressources → *Calculateurs*
 
 Un ensemble de calculateurs instantanés hors ligne — aucune clé API requise.
 
@@ -317,7 +338,7 @@ Un ensemble de calculateurs instantanés hors ligne — aucune clé API requise.
 
 ### Calculateur de volume de bac
 
-**Route :** Menu principal → *Calculateur de volume de bac*
+**Route :** Outils & Ressources → *Calculateur de volume de bac*
 
 Calculez le volume d'eau des bacs rectangulaires, cylindriques ou hexagonaux en
 utilisant les dimensions internes.
@@ -390,7 +411,7 @@ récurrents.
 
 ## Historique des analyses
 
-**Route :** Menu principal → *Historique des analyses*
+**Route :** Outils & Ressources → *Historique des analyses*
 
 Chaque résultat AI (rapport de compatibilité, recommandation de peuplement, analyse
 des paramètres de l'eau, info poissons, analyse de photo) est automatiquement sauvegardé
@@ -404,7 +425,7 @@ ici.
 
 ## Communauté
 
-**Route :** Menu principal → *Communauté*
+**Route :** Outils & Ressources → *Communauté*
 
 Parcourez et partagez des publications avec d'autres utilisateurs d'Aquarium AI.
 Connectez-vous (anonymement ou avec Google/Facebook) pour publier, commenter,
@@ -433,7 +454,7 @@ alertes locales de type push quand quelqu'un **aime**, **enregistre** ou
 
 ## Paramètres et apparence
 
-**Route :** Menu principal → *Paramètres*
+**Route :** Outils & Ressources → *Paramètres*
 
 | Paramètre | Description |
 | --------- | ----------- |
@@ -468,7 +489,7 @@ Lorsqu'elle est activée, l'application charge silencieusement une sauvegarde da
 
 ### Apparence
 
-**Route :** Menu principal → *Apparence* (ou Paramètres → Apparence)
+**Route :** Outils & Ressources → *Apparence* (ou Paramètres → Apparence)
 
 - Choisir parmi **15 thèmes de couleur** dont Material You (couleur dynamique depuis
   votre fond d'écran)

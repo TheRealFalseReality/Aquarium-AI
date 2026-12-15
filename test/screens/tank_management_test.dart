@@ -1,12 +1,17 @@
+import 'dart:convert';
+
 import 'package:fish_ai/models/tank.dart';
 import 'package:fish_ai/models/fish.dart';
 import 'package:fish_ai/utils/tank_harmony_calculator.dart';
 import 'package:fish_ai/screens/tank_management_screen.dart';
 import 'package:fish_ai/screens/tank_creation_screen.dart';
 import 'package:fish_ai/constants.dart';
+import 'package:fish_ai/l10n/app_localizations.dart';
+import 'package:fish_ai/providers/purchase_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('Tank Model Tests', () {
@@ -297,6 +302,117 @@ void main() {
   });
 
   group('Tank UI Tests', () {
+    testWidgets('list cards retain actions and respect hidden sections', (
+      tester,
+    ) async {
+      final tank = Tank.create(
+        name: 'Community tank',
+        type: 'freshwater',
+        notes: 'A private note',
+        inhabitants: [
+          TankInhabitant(
+            id: 'fish-1',
+            customName: 'Fish',
+            fishUnit: 'Fish',
+            quantity: 1,
+          ),
+        ],
+      );
+      SharedPreferences.setMockInitialValues({
+        'user_tanks': jsonEncode([tank.toJson()]),
+        'tankHideNotes': true,
+        'tankHideInhabitants': true,
+        'tank_sort_filter_attention_shown': true,
+      });
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: true, isLoading: false),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const TankManagementScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(tank.name), findsOneWidget);
+      expect(find.text('A private note'), findsNothing);
+      expect(find.text('Get Stocking Ideas'), findsOneWidget);
+      expect(find.text('Compatibility Analysis'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('grid cards keep their menu accessible with hidden icons', (
+      tester,
+    ) async {
+      final tank = Tank.create(
+        name: 'A very long aquarium name that wraps over multiple lines',
+        type: 'freshwater',
+        inhabitants: [
+          TankInhabitant(
+            id: 'fish-1',
+            customName: 'Fish',
+            fishUnit: 'Fish',
+            quantity: 1,
+          ),
+        ],
+      );
+      SharedPreferences.setMockInitialValues({
+        'user_tanks': jsonEncode([tank.toJson()]),
+        'tankGridLayout': true,
+        'tankHideIcon': true,
+        'tank_sort_filter_attention_shown': true,
+      });
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: true, isLoading: false),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const TankManagementScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(tank.name), findsOneWidget);
+      final card = find.ancestor(
+        of: find.text(tank.name),
+        matching: find.byType(Material),
+      ).first;
+      final menu = find.descendant(
+        of: card,
+        matching: find.byType(PopupMenuButton<String>),
+      );
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Tank'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('TankManagementScreen empty state', (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
