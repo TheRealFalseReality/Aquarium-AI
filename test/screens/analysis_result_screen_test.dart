@@ -1,6 +1,6 @@
 import 'package:fish_ai/models/analysis_result.dart';
 import 'package:fish_ai/screens/analysis_result_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

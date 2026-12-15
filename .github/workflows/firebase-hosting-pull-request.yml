@@ -16,6 +16,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.50.3'
       - run: flutter pub get
       - run: flutter build web --dart-define=RECAPTCHA_V3_SITE_KEY=6Lc6P4AsAAAAANB5aWATibw1Aada7IUq6IttLI5a --dart-define=FACEBOOK_CLIENT_TOKEN=${{ secrets.FACEBOOK_CLIENT_TOKEN }}
       - uses: FirebaseExtended/action-hosting-deploy@v0

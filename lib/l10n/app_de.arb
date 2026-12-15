@@ -1627,6 +1627,7 @@
   "@askAI": {
     "description": "Label for the Ask AI floating action button shown when a fish is selected in the browser"
   },
+  "tankAssistantPrompt": "Hilf mir, mein Aquarium {tankName} zu pflegen. Aquariumtyp und Aufbau: {tankTypeContext}. Volumen: {volume}. Bewohner: {inhabitants}. Zuletzt aufgezeichnete Wasserwerte: {parameters}. Gib praktische Tipps auf Grundlage dieser Angaben und weise auf fehlende Informationen hin, statt Werte anzunehmen.",
   "askAIAboutFish": "KI zu einem Fisch befragen",
   "@askAIAboutFish": {
     "description": "Title of the species picker sheet before an AI fish info request"

@@ -6,7 +6,7 @@ import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:in_app_update/in_app_update.dart';
@@ -20,6 +20,7 @@ import '../main_layout.dart';
 import '../models/community_post.dart';
 import '../models/tank.dart';
 import '../models/tank_notification.dart';
+import '../models/water_parameter.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/community_provider.dart';
 import '../providers/customization_provider.dart';
@@ -33,7 +34,9 @@ import '../services/in_app_review_service.dart';
 import '../services/in_app_update_service.dart';
 import '../services/remote_config_service.dart';
 import '../theme_provider.dart';
+import '../utils/dashboard_tank_selection.dart';
 import '../utils/tank_harmony_calculator.dart';
+import '../utils/tank_type_utils.dart';
 import '../widgets/ad_component.dart';
 import '../widgets/api_key_dialog.dart';
 import '../widgets/app_promotion_dialog.dart';
@@ -46,6 +49,7 @@ import 'changelog_screen.dart';
 import 'community_post_screen.dart';
 import 'markdown_viewer_screen.dart';
 import 'onboarding_screen.dart';
+import 'parameter_logger_screen.dart';
 
 class ToolChipInfo {
   final String label;
@@ -151,7 +155,6 @@ class WelcomeScreen extends ConsumerStatefulWidget {
       debugPrint('Error checking promotion dialog status: $e');
     }
   }
-
 }
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
@@ -194,8 +197,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   String _version = '';
   bool _checkingUpdate = false;
 
-  // Store the random tank index to persist across rebuilds (e.g., theme changes)
-  int? _selectedTankIndex;
+  // Keep the selected tank stable across provider and theme rebuilds.
+  String? _selectedTankId;
 
   // Hidden feature card IDs
   Set<String> _hiddenFeatures = {};
@@ -408,9 +411,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 children: [
                   Text(
                     l10n.visibleCards,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   if (isFounder) ...[
                     const SizedBox(height: 4),
@@ -445,8 +447,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                             workingFeatures.insert(newIndex, item);
                           });
                           // Persist the new order
-                          final order =
-                              workingFeatures.map((f) => f.id).toList();
+                          final order = workingFeatures
+                              .map((f) => f.id)
+                              .toList();
                           ref
                               .read(customizationProvider.notifier)
                               .setWelcomeCardOrder(order);
@@ -513,7 +516,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                     _hiddenFeatures = {..._hiddenFeatures}
                                       ..remove(f.id);
                                   } else {
-                                    _hiddenFeatures = {..._hiddenFeatures, f.id};
+                                    _hiddenFeatures = {
+                                      ..._hiddenFeatures,
+                                      f.id,
+                                    };
                                   }
                                 });
                                 setSheetState(() {});
@@ -1211,6 +1217,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       ),
                       const SizedBox(height: 32),
 
+                      if (tankState.isLoading)
+                        const Center(child: CircularProgressIndicator())
+                      else if (tankState.error != null &&
+                          tankState.tanks.isEmpty)
+                        Text(l10n.errorLoadingTanks)
+                      else
+                        _buildMyTanksSection(
+                          context,
+                          tankState,
+                          tankCount,
+                          fishData,
+                        ),
+                      const SizedBox(height: 16),
+
                       // Documentation & Guides promo card (first launch, auto-dismissed after 7 days)
                       if (_showDocsPromoCard) ...[
                         _buildDocsPromoCard(context),
@@ -1253,9 +1273,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               ),
                               IconButton(
                                 icon: Icon(
-                                  useGrid
-                                      ? Icons.view_list
-                                      : Icons.grid_view,
+                                  useGrid ? Icons.view_list : Icons.grid_view,
                                   size: 20,
                                 ),
                                 tooltip: useGrid
@@ -1270,14 +1288,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                             ],
                           );
                         },
-                      ),
-
-                      // Prominent My Tanks Section
-                      _buildMyTanksSection(
-                        context,
-                        tankState,
-                        tankCount,
-                        fishData,
                       ),
 
                       // Remove Ads hint below My Tanks
@@ -1296,8 +1306,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       // shown to free-tier non-founder users.
                       if (appSettings.enableAI)
                         FounderUpsellBanner(
-                          usingDevAiKey:
-                              modelState.usingDeveloperGroqKeyForAny,
+                          usingDevAiKey: modelState.usingDeveloperGroqKeyForAny,
                           fullWidth: true,
                         ),
 
@@ -1405,7 +1414,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                                 onPressed: () {
                                   Navigator.push(
                                     context,
-                                    MaterialPageRoute(builder: (context) => const ChangelogScreen()),
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const ChangelogScreen(),
+                                    ),
                                   );
                                 },
                               ),
@@ -1515,17 +1527,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   children: [
                     Text(
                       l10n.welcomeDocsCardTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       l10n.welcomeDocsCardBody,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.4,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.tonalIcon(
@@ -1613,17 +1622,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   children: [
                     Text(
                       l10n.welcomeCommunityPromoTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       l10n.welcomeCommunityPromoBody,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.4,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.tonalIcon(
@@ -1702,17 +1708,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   children: [
                     Text(
                       l10n.reviewReminderBannerTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       l10n.reviewReminderBannerBody,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.4,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.tonalIcon(
@@ -1762,9 +1765,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       for (final notification in tank.notifications) {
         if (!notification.enabled) continue;
         if (nextNotification == null ||
-            notification
-                .getImmediateNextDate()
-                .isBefore(nextNotification.getImmediateNextDate())) {
+            notification.getImmediateNextDate().isBefore(
+              nextNotification.getImmediateNextDate(),
+            )) {
           nextNotification = notification;
           nextTank = tank;
         }
@@ -1772,7 +1775,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     }
 
     final hasNotification = nextNotification != null && nextTank != null;
-    final isOverdue = hasNotification &&
+    final isOverdue =
+        hasNotification &&
         nextNotification!.getImmediateNextDate().isBefore(DateTime.now());
 
     return AnimatedFeatureCard(
@@ -1871,27 +1875,21 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 children: [
                   Text(
                     l10n.allNotifications,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     notification.customTitle ?? notification.getDisplayName(),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: cs.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: cs.onSurface,
-              size: 20,
-            ),
+            Icon(Icons.arrow_forward_ios, color: cs.onSurface, size: 20),
           ],
         ),
         const SizedBox(height: 12),
@@ -1900,18 +1898,13 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         // Schedule info row
         Row(
           children: [
-            Icon(
-              Icons.water,
-              size: 14,
-              color: cs.onSurfaceVariant,
-            ),
+            Icon(Icons.water, size: 14, color: cs.onSurfaceVariant),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
                 tank.name,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: cs.onSurfaceVariant),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -2001,25 +1994,19 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             children: [
               Text(
                 l10n.allNotifications,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 2),
               Text(
                 l10n.noUpcomingNotifications,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: cs.onSurfaceVariant),
               ),
             ],
           ),
         ),
-        Icon(
-          Icons.arrow_forward_ios,
-          color: cs.onSurface,
-          size: 20,
-        ),
+        Icon(Icons.arrow_forward_ios, color: cs.onSurface, size: 20),
       ],
     );
   }
@@ -2114,24 +2101,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
 
-    // Select a random tank if available, but persist selection across rebuilds
-    Tank? randomTank;
-    if (tankCount > 0) {
-      // Initialize or validate the selected tank index
-      if (_selectedTankIndex == null || _selectedTankIndex! >= tankCount) {
-        _selectedTankIndex = Random().nextInt(tankCount);
-      }
-      randomTank = tankState.tanks[_selectedTankIndex!];
-    } else {
-      _selectedTankIndex = null;
-    }
+    final selectedTank = selectDashboardTank(tankState.tanks, _selectedTankId);
+    _selectedTankId = selectedTank?.id;
 
     // Get custom background photo if set
     TankPhoto? backgroundPhoto;
-    if (randomTank != null && randomTank.customBackgroundPhotoId != null) {
+    if (selectedTank != null && selectedTank.customBackgroundPhotoId != null) {
       try {
-        backgroundPhoto = randomTank.photos.firstWhere(
-          (photo) => photo.id == randomTank?.customBackgroundPhotoId,
+        backgroundPhoto = selectedTank.photos.firstWhere(
+          (photo) => photo.id == selectedTank.customBackgroundPhotoId,
         );
       } catch (e) {
         // Photo not found, use default
@@ -2140,14 +2118,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
     // Determine gradient colors based on tank type (matching tank management style)
     List<Color> gradientColors;
-    if (randomTank != null && randomTank.type == 'freshwater') {
+    if (selectedTank != null && selectedTank.type == 'freshwater') {
       // Freshwater: blue/cyan gradient
       gradientColors = [
         Colors.blue.shade400.withOpacity(0.15),
         Colors.cyan.shade300.withOpacity(0.15),
         cs.primaryContainer.withOpacity(0.5),
       ];
-    } else if (randomTank != null) {
+    } else if (selectedTank != null) {
       // Saltwater/Marine: indigo/purple gradient
       gradientColors = [
         Colors.indigo.shade400.withOpacity(0.15),
@@ -2178,7 +2156,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   image: (backgroundPhoto.imageUrl?.startsWith('http') ?? false)
                       ? CachedNetworkImageProvider(backgroundPhoto.imageUrl!)
                             as ImageProvider
-                      : FileImage(File((backgroundPhoto.imagePath ?? backgroundPhoto.imageUrl)!)),
+                      : FileImage(
+                          File(
+                            (backgroundPhoto.imagePath ??
+                                backgroundPhoto.imageUrl)!,
+                          ),
+                        ),
                   fit: BoxFit.cover,
                   opacity: 0.8,
                   colorFilter: ColorFilter.mode(
@@ -2214,12 +2197,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               );
               // Reset tank selection when navigating away
               await Navigator.pushNamed(context, '/tank-management');
-              // After returning, reset the index so a new random tank is selected
-              if (mounted) {
-                setState(() {
-                  _selectedTankIndex = null;
-                });
-              }
+              // Tank changes are propagated by the tank provider.
             },
             child: Padding(
               padding: const EdgeInsets.all(24.0),
@@ -2273,10 +2251,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   if (tankCount == 0) ...[
                     Text(
                       l10n.myTanksDescription,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.5,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: cs.onSurfaceVariant, height: 1.5),
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
@@ -2295,8 +2271,33 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         ),
                       ),
                     ),
-                  ] else if (randomTank != null) ...[
-                    _buildTankPreview(context, randomTank, cs),
+                  ] else if (selectedTank != null) ...[
+                    if (tankCount > 1) ...[
+                      DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedTank.id,
+                          isExpanded: true,
+                          icon: Icon(Icons.expand_more, color: cs.primary),
+                          items: tankState.tanks.map((tank) {
+                            return DropdownMenuItem(
+                              value: tank.id,
+                              child: Text(
+                                tank.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (tankId) {
+                            if (tankId != null) {
+                              setState(() => _selectedTankId = tankId);
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    _buildTankPreview(context, selectedTank, cs),
                   ],
                 ],
               ),
@@ -2440,8 +2441,34 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 
   Widget _buildTankPreview(BuildContext context, Tank tank, ColorScheme cs) {
+    final l10n = AppLocalizations.of(context)!;
     // Use cached harmony score from tank object
     final harmonyScore = tank.harmonyScore;
+    final latestByType = <String, WaterParameter>{};
+    final parametersByDate = [...tank.waterParameters]
+      ..sort((a, b) => b.dateRecorded.compareTo(a.dateRecorded));
+    for (final parameter in parametersByDate) {
+      latestByType.putIfAbsent(parameter.parameterType, () => parameter);
+    }
+    final parameterSummary = latestByType.values
+        .map(
+          (parameter) =>
+              '${parameter.parameterType}: ${parameter.value}${parameter.unit == null ? '' : ' ${parameter.unit}'}',
+        )
+        .join(', ');
+    final inhabitants = tank.inhabitants.isEmpty
+        ? l10n.noInhabitantsYet
+        : tank.inhabitants
+              .map(
+                (inhabitant) =>
+                    '${inhabitant.quantity} × ${inhabitant.fishUnit}',
+              )
+              .join(', ');
+    final volume = tank.sizeGallons != null
+        ? '${tank.sizeGallons} gal'
+        : tank.sizeLiters != null
+        ? '${tank.sizeLiters} L'
+        : l10n.unknownCompatibility;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2466,10 +2493,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    tank.type == 'freshwater' ? 'Freshwater' : 'Saltwater',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    getTankTypeDisplayLabel(l10n, tank),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -2504,9 +2530,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               const SizedBox(width: 6),
               Text(
                 '${_getTotalInhabitantCount(tank.inhabitants)} inhabitant${_getTotalInhabitantCount(tank.inhabitants) == 1 ? '' : 's'}, ${_groupInhabitantsByFishType(tank.inhabitants).length} type${_groupInhabitantsByFishType(tank.inhabitants).length == 1 ? '' : 's'}',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: cs.onSurfaceVariant),
               ),
               if (harmonyScore != null) ...[
                 const SizedBox(width: 16),
@@ -2559,13 +2584,89 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           const SizedBox(height: 8),
           Text(
             tank.notes!,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: cs.onSurfaceVariant),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
         ],
+        const SizedBox(height: 12),
+        Text(
+          l10n.latestReadings,
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurface),
+        ),
+        const SizedBox(height: 8),
+        if (latestByType.isEmpty)
+          Text(
+            l10n.unknownCompatibility,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: latestByType.values.take(5).map((parameter) {
+              return Chip(
+                avatar: Icon(
+                  Icons.water_drop_outlined,
+                  size: 16,
+                  color: cs.primary,
+                ),
+                label: Text(
+                  '${parameter.parameterType}: ${parameter.value}${parameter.unit == null ? '' : ' ${parameter.unit}'}',
+                ),
+                visualDensity: VisualDensity.compact,
+              );
+            }).toList(),
+          ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.science_outlined, size: 18),
+              label: Text(l10n.parameterLogger),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        ParameterLoggerScreen(tank: tank, openAddDialog: true),
+                  ),
+                );
+              },
+            ),
+            if (ref.read(appSettingsProvider).enableAI)
+              FilledButton.tonalIcon(
+                icon: const Icon(Icons.auto_awesome, size: 18),
+                label: Text(l10n.askAI),
+                onPressed: () {
+                  final prompt = l10n.tankAssistantPrompt(
+                    tank.name,
+                    getTankTypeAiContext(tank),
+                    volume,
+                    inhabitants,
+                    parameterSummary.isEmpty
+                        ? l10n.unknownCompatibility
+                        : parameterSummary,
+                  );
+                  AnalyticsService.logFeatureUsed(
+                    featureName: 'tank_assistant_opened',
+                    parameters: {'source': 'welcome_screen'},
+                  );
+                  Navigator.pushNamed(
+                    context,
+                    '/chatbot',
+                    arguments: {'initialPrompt': prompt},
+                  );
+                },
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -2621,17 +2722,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             Icon(
               Icons.block,
               size: 13,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurfaceVariant.withOpacity(0.6),
+              color: Theme.of(context).colorScheme.onSurfaceVariant
+                  .withOpacity(0.6),
             ),
             const SizedBox(width: 4),
             Text(
               l10n.removeAds,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurfaceVariant.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onSurfaceVariant
+                    .withOpacity(0.6),
                 decoration: TextDecoration.underline,
               ),
             ),
@@ -2866,9 +2965,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 children: [
                   Text(
                     post.title,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w600),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -2877,9 +2975,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     children: [
                       Text(
                         post.displayName,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: cs.onSurfaceVariant),
                         overflow: TextOverflow.ellipsis,
                       ),
                       const Spacer(),
@@ -2891,9 +2988,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       const SizedBox(width: 2),
                       Text(
                         '${post.likes}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: cs.onSurfaceVariant),
                       ),
                       const SizedBox(width: 8),
                       Icon(
@@ -2904,9 +3000,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       const SizedBox(width: 2),
                       Text(
                         '${post.commentCount}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: cs.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -3320,10 +3415,8 @@ class FeatureCard extends ConsumerWidget {
                 Text(
                   compact ? (shortDescription ?? description) : description,
                   textAlign: compact ? TextAlign.center : TextAlign.start,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    height: 1.4,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
                 ),
                 if (toolChips != null && toolChips!.isNotEmpty) ...[
                   const SizedBox(height: 12),

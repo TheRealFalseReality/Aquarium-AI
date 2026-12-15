@@ -5,7 +5,7 @@ import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -225,28 +225,24 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                           .withOpacity(0.5),
                                     ])
                             : [
-                                Theme.of(
-                                  context,
-                                ).colorScheme.secondary.withOpacity(0.1),
-                                Theme.of(
-                                  context,
-                                ).colorScheme.primaryContainer.withOpacity(0.3),
+                                Theme.of(context).colorScheme.secondary
+                                    .withOpacity(0.1),
+                                Theme.of(context).colorScheme.primaryContainer
+                                    .withOpacity(0.3),
                               ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withOpacity(0.4),
+                        color: Theme.of(context).colorScheme.primary
+                            .withOpacity(0.4),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withOpacity(0.1),
+                          color: Theme.of(context).colorScheme.primary
+                              .withOpacity(0.1),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -281,9 +277,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                               .titleMedium
                                               ?.copyWith(
                                                 fontWeight: FontWeight.bold,
-                                                color: Theme.of(
-                                                  context,
-                                                ).colorScheme.onSurface,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface,
                                               ),
                                         ),
                                         const SizedBox(height: 2),
@@ -295,9 +291,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                               .textTheme
                                               .bodySmall
                                               ?.copyWith(
-                                                color: Theme.of(
-                                                  context,
-                                                ).colorScheme.onSurfaceVariant,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
                                               ),
                                         ),
                                         if (harmonyScoreWidget != null) ...[
@@ -309,9 +305,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                   ),
                                   Icon(
                                     Icons.chevron_right,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                   ),
                                 ],
                               ),
@@ -447,16 +443,12 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     final orderedIds = applyCustomOrder(defaultIds, customization.sidebarOrder);
 
     // Filter out hidden items
-    final visibleIds =
-        orderedIds.where((id) => !hiddenItems.contains(id)).toList();
+    final visibleIds = orderedIds
+        .where((id) => !hiddenItems.contains(id))
+        .toList();
 
     // Group items into sections for visual separation
-    const aiToolIds = {
-      'compat-ai',
-      'chatbot',
-      'stocking',
-      'analysis-history',
-    };
+    const aiToolIds = {'compat-ai', 'chatbot', 'stocking', 'analysis-history'};
     const toolIds = {
       'calculators',
       'tank-volume',
@@ -492,10 +484,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           final dividerColor = section == 'ai'
               ? Theme.of(context).colorScheme.primary
               : section == 'tools'
-                  ? Theme.of(context).colorScheme.secondary
-                  : section == 'community'
-                      ? Theme.of(context).colorScheme.secondary
-                      : Theme.of(context).colorScheme.tertiary;
+              ? Theme.of(context).colorScheme.secondary
+              : section == 'community'
+              ? Theme.of(context).colorScheme.secondary
+              : Theme.of(context).colorScheme.tertiary;
           widgets.add(
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -719,9 +711,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(color: borderColor, width: 2),
-          ),
+          border: Border(left: BorderSide(color: borderColor, width: 2)),
         ),
         child: tile,
       ),
@@ -1362,9 +1352,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(
-                color: Theme.of(
-                  context,
-                ).colorScheme.outlineVariant.withOpacity(0.5),
+                color: Theme.of(context).colorScheme.outlineVariant
+                    .withOpacity(0.5),
                 width: 1,
               ),
             ),
@@ -1600,9 +1589,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               Icon(
                 Icons.pets,
                 size: 8,
-                color: Theme.of(
-                  context,
-                ).colorScheme.onTertiaryContainer.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onTertiaryContainer
+                    .withOpacity(0.6),
               ),
               const SizedBox(width: 1),
               Text(
@@ -1610,18 +1598,16 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onTertiaryContainer.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onTertiaryContainer
+                      .withOpacity(0.7),
                 ),
               ),
               const SizedBox(width: 3),
               Icon(
                 Icons.category,
                 size: 8,
-                color: Theme.of(
-                  context,
-                ).colorScheme.onTertiaryContainer.withOpacity(0.6),
+                color: Theme.of(context).colorScheme.onTertiaryContainer
+                    .withOpacity(0.6),
               ),
               const SizedBox(width: 1),
               Text(
@@ -1629,9 +1615,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onTertiaryContainer.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onTertiaryContainer
+                      .withOpacity(0.7),
                 ),
               ),
             ],
