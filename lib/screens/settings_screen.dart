@@ -34,6 +34,7 @@ import '../theme_colors.dart';
 import '../widgets/dosing_preset_editor_dialog.dart';
 import '../utils/backup_restore_utils.dart';
 import '../widgets/accessible_feedback.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 import '../widgets/remove_ads_dialog.dart';
 import '../widgets/server_message_dialog.dart';
 import 'changelog_screen.dart';
@@ -1145,6 +1146,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             },
           ),
         ),
+        const SizedBox(height: 16),
+        const Card(child: ChatAssistantSetting()),
         const SizedBox(height: 16),
         _buildMenuCard(
           context: context,

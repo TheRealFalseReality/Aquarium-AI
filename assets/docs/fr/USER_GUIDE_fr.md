@@ -28,17 +28,24 @@ comment en tirer le meilleur parti.
 
 ## Navigation
 
-La barre inférieure sur téléphone et le rail sur grand écran proposent cinq
-accès : Accueil, Outils & Ressources, IA ou Mes bacs, Communauté et Mon profil.
-Par défaut, le centre ouvre l'IA si vous n'avez aucun bac et Mes bacs sinon.
-Les deux restent accessibles depuis l'accueil lorsque l'IA est activée.
+La barre inférieure flottante sur téléphone et le rail sur grand écran proposent
+cinq accès par défaut : Accueil, Outils, Mes bacs, Communauté et Paramètres.
+Le bouton central mis en valeur ouvre toujours Mes bacs par défaut. L'application
+démarre sur l'accueil même sans bac ; les bacs enregistrés apparaissent sous
+l'accueil et les rappels. Ouvrez votre profil avec l'icône de compte dans
+Communauté.
 
-Ouvrez le menu à trois points dans la barre supérieure et choisissez
-**Personnaliser la navigation** pour modifier chaque position. Choisir une
-destination déjà utilisée échange les positions. Enregistrez vos choix ou
-rétablissez la navigation adaptative. Les choix personnalisés ne changent pas
-lorsque le nombre de bacs change. Le menu donne toujours accès aux **Paramètres**
+Ouvrez le menu à trois points et choisissez **Apparence**, puis **Personnaliser
+la navigation inférieure** pour modifier chaque position. Choisir une destination
+déjà utilisée échange les positions. **Rétablir les valeurs par défaut** restaure
+les cinq accès. Les personnalisations existantes sont conservées.
+Le menu donne toujours accès aux **Paramètres**
 et aux **Outils & Ressources**, même sans ces raccourcis dans la navigation.
+
+Le raccourci flottant à droite ouvre le chat lorsque l'IA est activée.
+Masquez-le avec le bouton de fermeture et rétablissez-le dans **Paramètres →
+Afficher le chat IA flottant**. Cela ne désactive pas l'IA, toujours accessible
+depuis Outils.
 
 Outils & Ressources regroupe les autres outils et guides. Les personnalisations
 Founder de l'ancienne barre latérale continuent de régler l'ordre et la

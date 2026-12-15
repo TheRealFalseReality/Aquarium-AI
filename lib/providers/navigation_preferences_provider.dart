@@ -18,21 +18,20 @@ enum AppDestination {
 }
 
 const String navigationDestinationsKey = 'navigation_destinations';
+const String showChatAssistantKey = 'show_chat_assistant';
 
-List<AppDestination> defaultDestinations({
-  required bool hasTanks,
-  required bool aiEnabled,
-}) => [
+List<AppDestination> defaultDestinations() => [
   AppDestination.home,
   AppDestination.tools,
-  if (aiEnabled && !hasTanks) AppDestination.ai else AppDestination.tanks,
+  AppDestination.tanks,
   AppDestination.community,
-  AppDestination.profile,
+  AppDestination.settings,
 ];
 
 class NavigationPreferencesState {
   NavigationPreferencesState({
     this.isLoading = true,
+    this.showChatAssistant = true,
     List<AppDestination>? customDestinations,
     this.error,
   }) : customDestinations = customDestinations == null
@@ -40,6 +39,7 @@ class NavigationPreferencesState {
            : List.unmodifiable(customDestinations);
 
   final bool isLoading;
+  final bool showChatAssistant;
   final List<AppDestination>? customDestinations;
   final String? error;
 }
@@ -85,6 +85,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: destinations,
+          showChatAssistant: prefs.getBool(showChatAssistantKey) ?? true,
         );
       }
     } catch (error) {
@@ -110,6 +111,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: state.customDestinations,
+          showChatAssistant: state.showChatAssistant,
           error: 'Select exactly five unique destinations',
         );
         return false;
@@ -119,6 +121,39 @@ class NavigationPreferencesNotifier
   }
 
   Future<bool> reset() => _enqueue(() => _write(null));
+
+  Future<bool> setChatAssistantVisible(bool visible) => _enqueue(() async {
+    SharedPreferences? prefs;
+    try {
+      prefs = await _preferencesLoader();
+      if (!await prefs.setBool(showChatAssistantKey, visible)) {
+        throw StateError('Storage rejected the change');
+      }
+      if (mounted) {
+        state = NavigationPreferencesState(
+          isLoading: false,
+          customDestinations: state.customDestinations,
+          showChatAssistant: visible,
+        );
+      }
+      return true;
+    } catch (error) {
+      try {
+        await prefs?.reload();
+      } catch (_) {
+        // Preserve the write error if refreshing the cache also fails.
+      }
+      if (mounted) {
+        state = NavigationPreferencesState(
+          isLoading: false,
+          customDestinations: state.customDestinations,
+          showChatAssistant: state.showChatAssistant,
+          error: 'Could not save chat shortcut preference: $error',
+        );
+      }
+      return false;
+    }
+  });
 
   Future<bool> _write(List<AppDestination>? selection) async {
     SharedPreferences? prefs;
@@ -135,6 +170,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: selection,
+          showChatAssistant: state.showChatAssistant,
         );
       }
       return true;
@@ -149,6 +185,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: state.customDestinations,
+          showChatAssistant: state.showChatAssistant,
           error: 'Could not save navigation preferences: $error',
         );
       }

@@ -1198,15 +1198,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 child: Center(
                   child: Column(
                     children: <Widget>[
-                      if (!tankState.isLoading && tankCount > 0) ...[
-                        _buildMyTanksSection(
-                          context,
-                          tankState,
-                          tankCount,
-                          fishData,
-                        ),
-                        const SizedBox(height: 24),
-                      ],
                       if (!_hideWelcomeHeader) ...[
                         Stack(
                           alignment: Alignment.center,
@@ -1288,6 +1279,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
                       // Full-width Upcoming Notification Card
                       _buildUpcomingNotificationCard(context, tankState),
+
+                      if (!tankState.isLoading && tankCount > 0) ...[
+                        const SizedBox(height: 16),
+                        _buildMyTanksSection(
+                          context,
+                          tankState,
+                          tankCount,
+                          fishData,
+                        ),
+                        const SizedBox(height: 24),
+                      ],
 
                       // Visible Cards filter + grid layout toggle (moved up)
                       Builder(
@@ -3184,22 +3186,38 @@ class AnimatedHeaderState extends State<AnimatedHeader> {
     return AnimatedOpacity(
       opacity: _isAnimated ? 1.0 : 0.0,
       duration: const Duration(milliseconds: 500),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset('assets/images/system/AquaAi Logo.png', height: 125),
-          const SizedBox(width: 16),
-          GradientText(
-            'Aquarium\nAI',
-            style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
-            gradient: LinearGradient(
-              colors: [
-                Theme.of(context).colorScheme.primary,
-                Theme.of(context).colorScheme.secondary,
-              ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (constraints.maxWidth >= 360) ...[
+              Image.asset(
+                'assets/images/system/AquaAi Logo.png',
+                height: 100,
+                width: 100,
+              ),
+              const SizedBox(width: 16),
+            ],
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: GradientText(
+                  'Aquarium\nAI',
+                  style: const TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  gradient: LinearGradient(
+                    colors: [
+                      Theme.of(context).colorScheme.primary,
+                      Theme.of(context).colorScheme.secondary,
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

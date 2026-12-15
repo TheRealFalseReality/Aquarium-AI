@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/navigation_preferences_provider.dart';
-import '../providers/tank_provider.dart';
 import '../services/analytics_service.dart';
 
 class NavigationShellScope extends InheritedWidget {
@@ -13,6 +12,7 @@ class NavigationShellScope extends InheritedWidget {
     required this.rootIsActive,
     required this.handleBack,
     required this.rootNavigatorKey,
+    this.bottomClearance = 0,
     required super.child,
     super.key,
   });
@@ -21,6 +21,7 @@ class NavigationShellScope extends InheritedWidget {
   final bool rootIsActive;
   final VoidCallback handleBack;
   final GlobalKey<NavigatorState> rootNavigatorKey;
+  final double bottomClearance;
 
   static NavigationShellScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NavigationShellScope>();
@@ -28,6 +29,7 @@ class NavigationShellScope extends InheritedWidget {
   @override
   bool updateShouldNotify(NavigationShellScope oldWidget) =>
       customize != oldWidget.customize ||
+      bottomClearance != oldWidget.bottomClearance ||
       rootIsActive != oldWidget.rootIsActive;
 }
 
@@ -55,6 +57,7 @@ class RootNavigationBackGuard extends StatelessWidget {
 class _ModalTrackingObserver extends NavigatorObserver {
   final Set<Route<dynamic>> _modals = {};
   ValueChanged<bool>? onModalChanged;
+  ValueChanged<String?>? onPageChanged;
 
   void _update(Route<dynamic>? route, {required bool added}) {
     if (route is! PopupRoute) return;
@@ -69,11 +72,15 @@ class _ModalTrackingObserver extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     _update(route, added: true);
+    if (route is PageRoute) onPageChanged?.call(route.settings.name);
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     _update(route, added: false);
+    if (route is PageRoute) {
+      onPageChanged?.call(previousRoute?.settings.name);
+    }
   }
 
   @override
@@ -85,6 +92,7 @@ class _ModalTrackingObserver extends NavigatorObserver {
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     _update(oldRoute, added: false);
     _update(newRoute, added: true);
+    if (newRoute is PageRoute) onPageChanged?.call(newRoute.settings.name);
   }
 }
 
@@ -136,6 +144,7 @@ class _AdaptiveNavigationShellState
   final Map<AppDestination, HeroController> _heroControllers = {};
   final Map<AppDestination, _ModalTrackingObserver> _observers = {};
   final Map<AppDestination, bool> _activeModals = {};
+  final Map<AppDestination, String?> _activePages = {};
 
   @override
   void initState() {
@@ -143,13 +152,22 @@ class _AdaptiveNavigationShellState
     widget.rootObserver.onNavigation = _showRoot;
     widget.rootObserver.onModalChanged = (active) =>
         _updateModal(AppDestination.home, active);
+    widget.rootObserver.onPageChanged = (route) =>
+        _updatePage(AppDestination.home, route);
   }
 
   @override
   void dispose() {
     widget.rootObserver.onNavigation = null;
     widget.rootObserver.onModalChanged = null;
+    widget.rootObserver.onPageChanged = null;
     super.dispose();
+  }
+
+  void _updatePage(AppDestination destination, String? route) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _activePages[destination] = route);
+    });
   }
 
   void _updateModal(AppDestination destination, bool active) {
@@ -200,7 +218,7 @@ class _AdaptiveNavigationShellState
   String _label(AppLocalizations l10n, AppDestination destination) =>
       switch (destination) {
         AppDestination.home => l10n.navigationHome,
-        AppDestination.tools => l10n.toolsAndResources,
+        AppDestination.tools => l10n.navigationTools,
         AppDestination.ai => l10n.aiChatbot,
         AppDestination.tanks => l10n.myTanks,
         AppDestination.community => l10n.communityTitle,
@@ -396,7 +414,8 @@ class _AdaptiveNavigationShellState
     );
     final observer = _observers.putIfAbsent(destination, () {
       return _ModalTrackingObserver()
-        ..onModalChanged = (active) => _updateModal(destination, active);
+        ..onModalChanged = ((active) => _updateModal(destination, active))
+        ..onPageChanged = ((route) => _updatePage(destination, route));
     });
     return HeroControllerScope(
       controller: _heroControllers.putIfAbsent(
@@ -426,21 +445,10 @@ class _AdaptiveNavigationShellState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final preferences = ref.watch(navigationPreferencesProvider);
-    final tanks = ref.watch(tankProvider);
     final settings = ref.watch(appSettingsProvider);
-    final loading =
-        preferences.isLoading ||
-        tanks.isLoading ||
-        settings.isLoading ||
-        (preferences.customDestinations == null &&
-            tanks.error != null &&
-            tanks.tanks.isEmpty);
+    final loading = preferences.isLoading || settings.isLoading;
     final destinations =
-        preferences.customDestinations ??
-        defaultDestinations(
-          hasTanks: tanks.tanks.isNotEmpty,
-          aiEnabled: settings.enableAI,
-        );
+        preferences.customDestinations ?? defaultDestinations();
     final index = destinations.indexOf(_selected);
     final visited = _visited.toList();
     final colors = Theme.of(context).colorScheme;
@@ -448,15 +456,9 @@ class _AdaptiveNavigationShellState
     Widget coveredNavigation(Widget child) {
       return ExcludeSemantics(
         excluding: modalActive,
-        child: AbsorbPointer(
-          absorbing: modalActive,
-          child: Stack(
-            children: [
-              child,
-              if (modalActive)
-                const Positioned.fill(child: ColoredBox(color: Colors.black54)),
-            ],
-          ),
+        child: IgnorePointer(
+          ignoring: modalActive,
+          child: Opacity(opacity: modalActive ? 0 : 1, child: child),
         ),
       );
     }
@@ -466,119 +468,292 @@ class _AdaptiveNavigationShellState
       children: [for (final item in visited) _navigator(item)],
     );
 
-    return NavigationShellScope(
-      customize: () => _customize(destinations),
-      rootIsActive: _selected == AppDestination.home,
-      handleBack: _handleBack,
-      rootNavigatorKey: widget.rootNavigatorKey,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 840;
-          final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-          return Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 840;
+        final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+        final showNavigation = !loading && !_navigationHidden;
+        final showBottomBar = !wide && !keyboardOpen && showNavigation;
+        final bottomClearance = showBottomBar
+            ? 120.0 + MediaQuery.paddingOf(context).bottom
+            : 0.0;
+        return NavigationShellScope(
+          customize: () => _customize(destinations),
+          rootIsActive: _selected == AppDestination.home,
+          handleBack: _handleBack,
+          rootNavigatorKey: widget.rootNavigatorKey,
+          bottomClearance: bottomClearance,
+          child: Stack(
             children: [
-              if (preferences.error != null)
-                Material(
-                  color: colors.errorContainer,
-                  child: ListTile(
-                    title: Text(l10n.navigationLoadError),
-                    trailing: TextButton(
-                      onPressed: () => _customize(destinations),
-                      child: Text(l10n.edit),
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: Row(
-                  children: [
-                    if (wide && !loading && !_navigationHidden)
-                      coveredNavigation(
-                        NavigationRail(
-                          scrollable: true,
-                          selectedIndex: index < 0 ? null : index,
-                          onDestinationSelected: (value) =>
-                              _select(destinations[value]),
-                          labelType: NavigationRailLabelType.all,
-                          destinations: [
-                            for (final item in destinations)
-                              NavigationRailDestination(
-                                icon: Icon(_icon(item)),
-                                label: Text(_label(l10n, item)),
-                              ),
-                          ],
+              Column(
+                children: [
+                  if (preferences.error != null)
+                    Material(
+                      color: colors.errorContainer,
+                      child: ListTile(
+                        title: Text(l10n.navigationLoadError),
+                        trailing: TextButton(
+                          onPressed: () => _customize(destinations),
+                          child: Text(l10n.edit),
                         ),
                       ),
-                    Expanded(child: body),
-                  ],
-                ),
-              ),
-              if (!wide && !keyboardOpen && !loading && !_navigationHidden)
-                coveredNavigation(
-                  Material(
-                    color: colors.surfaceContainer,
-                    child: SafeArea(
-                      top: false,
-                      child: Row(
-                        children: [
-                          for (final item in destinations)
-                            Expanded(
-                              child: Semantics(
-                                selected: item == _selected,
-                                button: true,
-                                child: InkWell(
-                                  onTap: () => _select(item),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 8,
+                    ),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        if (wide && showNavigation)
+                          coveredNavigation(
+                            NavigationRail(
+                              scrollable: true,
+                              selectedIndex: index < 0 ? null : index,
+                              onDestinationSelected: (value) =>
+                                  _select(destinations[value]),
+                              labelType: NavigationRailLabelType.all,
+                              destinations: [
+                                for (final item in destinations)
+                                  NavigationRailDestination(
+                                    icon: Icon(_icon(item)),
+                                    label: SizedBox(
+                                      width: 96,
+                                      child: Text(
+                                        _label(l10n, item),
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: item == _selected
-                                                ? colors.secondaryContainer
-                                                : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(
-                                              20,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        Expanded(child: body),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (showBottomBar)
+                Positioned(
+                  bottom: 12 + MediaQuery.paddingOf(context).bottom,
+                  left: 12,
+                  right: 12,
+                  child: coveredNavigation(
+                    Material(
+                      key: const ValueKey('floating-navigation'),
+                      elevation: 8,
+                      borderRadius: BorderRadius.circular(28),
+                      clipBehavior: Clip.antiAlias,
+                      color: colors.surfaceContainer,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 4,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            for (
+                              var position = 0;
+                              position < destinations.length;
+                              position++
+                            )
+                              Expanded(
+                                child: Semantics(
+                                  selected: destinations[position] == _selected,
+                                  button: true,
+                                  child: InkWell(
+                                    onTap: () =>
+                                        _select(destinations[position]),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 2,
+                                      ),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: position == 2 ? 8 : 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              border: position == 2
+                                                  ? Border.all(
+                                                      color: colors.primary,
+                                                      width: 1.5,
+                                                    )
+                                                  : null,
+                                              color: position == 2
+                                                  ? colors.primaryContainer
+                                                  : destinations[position] ==
+                                                        _selected
+                                                  ? colors.secondaryContainer
+                                                  : Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                            ),
+                                            child: Icon(
+                                              _icon(destinations[position]),
+                                              size: position == 2 ? 30 : 24,
+                                              color: position == 2
+                                                  ? colors.onPrimaryContainer
+                                                  : destinations[position] ==
+                                                        _selected
+                                                  ? colors.onSecondaryContainer
+                                                  : colors.onSurfaceVariant,
                                             ),
                                           ),
-                                          child: Icon(
-                                            _icon(item),
-                                            color: item == _selected
-                                                ? colors.onSecondaryContainer
-                                                : colors.onSurfaceVariant,
+                                          const SizedBox(height: 4),
+                                          SizedBox(
+                                            height: 28,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                _label(
+                                                  l10n,
+                                                  destinations[position],
+                                                ),
+                                                textAlign: TextAlign.center,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelSmall,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          _label(l10n, item),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          textAlign: TextAlign.center,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelSmall,
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
+              if (showNavigation &&
+                  !keyboardOpen &&
+                  !modalActive &&
+                  preferences.showChatAssistant &&
+                  settings.enableAI &&
+                  _selected != AppDestination.ai &&
+                  _activePages[_selected] != '/chatbot')
+                Positioned(
+                  right: 16,
+                  bottom: bottomClearance + 88,
+                  child: Material(
+                    elevation: 6,
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(28),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _ChatShortcutButton(
+                          label: l10n.aiChatbot,
+                          onTap: () => _select(AppDestination.ai),
+                          icon: Icons.chat_bubble_outline,
+                        ),
+                        _ChatShortcutButton(
+                          label: l10n.hideChatAssistant,
+                          onTap: () async {
+                            final ok = await ref
+                                .read(navigationPreferencesProvider.notifier)
+                                .setChatAssistantVisible(false);
+                            if (!mounted) return;
+                            if (ok) {
+                              _logCustomization('chat_shortcut_hidden');
+                            } else {
+                              final currentContext =
+                                  _selected == AppDestination.home
+                                  ? widget.rootNavigatorKey.currentContext
+                                  : _navigatorKeys[_selected]?.currentContext;
+                              if (currentContext != null &&
+                                  currentContext.mounted) {
+                                ScaffoldMessenger.of(currentContext)
+                                    .showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.navigationSaveError),
+                                      ),
+                                    );
+                              }
+                            }
+                          },
+                          icon: Icons.close,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
-          );
-        },
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ChatShortcutButton extends StatelessWidget {
+  const _ChatShortcutButton({
+    required this.label,
+    required this.onTap,
+    required this.icon,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(28),
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Icon(
+          icon,
+          color: Theme.of(context).colorScheme.onPrimaryContainer,
+        ),
       ),
+    ),
+  );
+}
+
+class ChatAssistantSetting extends ConsumerWidget {
+  const ChatAssistantSetting({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final preferences = ref.watch(navigationPreferencesProvider);
+    return SwitchListTile(
+      title: Text(l10n.showChatAssistant),
+      subtitle: Text(l10n.showChatAssistantDescription),
+      value: preferences.showChatAssistant,
+      onChanged: preferences.isLoading
+          ? null
+          : (value) async {
+              final ok = await ref
+                  .read(navigationPreferencesProvider.notifier)
+                  .setChatAssistantVisible(value);
+              if (!context.mounted) return;
+              if (!ok) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.navigationSaveError)),
+                );
+                return;
+              }
+              AnalyticsService.logSettingsChange(
+                settingName: 'show_chat_assistant',
+                newValue: value.toString(),
+              ).catchError((Object error, StackTrace stack) {
+                debugPrint(
+                  'Could not log chat shortcut setting change: $error',
+                );
+              });
+            },
     );
   }
 }

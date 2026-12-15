@@ -28,18 +28,24 @@ wie Sie es optimal nutzen können.
 
 ## Navigation
 
-Auf Smartphones bietet die untere Leiste und auf breiten Bildschirmen die
-Navigationsleiste fünf Ziele: Start, Tools & Ressourcen, KI oder Meine Aquarien,
-Community und Mein Profil. Standardmäßig öffnet das mittlere Ziel ohne Aquarium
-die KI und mit Aquarium die Tankverwaltung. Beide sind über Start erreichbar,
-sofern KI aktiviert ist.
+Die schwebende untere Leiste auf Smartphones und die seitliche Leiste auf
+breiten Bildschirmen bieten standardmäßig Start, Tools, Meine Aquarien,
+Community und Einstellungen. Das hervorgehobene mittlere Ziel öffnet
+standardmäßig immer Meine Aquarien. Auch ohne Aquarium startet die App auf
+Start. Gespeicherte Aquarien stehen unter Begrüßung und Erinnerungen.
+Dein Profil erreichst du über das Kontosymbol in Community.
 
-Öffne das Drei-Punkte-Menü in der App-Leiste und wähle **Navigation anpassen**,
-um jede Position zu ändern. Ein bereits gewähltes Ziel tauscht die Positionen.
-Speichere die Änderungen oder stelle die adaptive Standardnavigation wieder
-her. Eigene Positionen bleiben bei Änderungen der Aquariumanzahl erhalten.
+Öffne das Drei-Punkte-Menü und wähle **Darstellung**, dann **Untere Navigation
+anpassen**, um jede Position zu ändern. Ein bereits gewähltes Ziel tauscht die
+Positionen. **Standard wiederherstellen** stellt die fünf Standardziele wieder
+her. Bereits angepasste Positionen bleiben erhalten.
 Das Menü bietet immer **Einstellungen** und **Tools & Ressourcen**, auch wenn
 sie nicht in der Navigationsleiste stehen.
+
+Die schwebende Chat-Verknüpfung rechts öffnet den KI-Chat, wenn KI aktiviert
+ist. Blende sie mit dem Schließen-Symbol aus und stelle sie unter
+**Einstellungen → Schwebenden KI-Chat anzeigen** wieder her. KI bleibt
+weiterhin über Tools erreichbar.
 
 Tools & Ressourcen enthält weitere Werkzeuge und Anleitungen. Bisherige
 Founder-Anpassungen der Seitenleiste bestimmen dort weiterhin Reihenfolge und

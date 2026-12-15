@@ -108,7 +108,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     });
 
-    testWidgets('saved tanks appear before the welcome header', (tester) async {
+    testWidgets('saved tanks appear below the welcome header', (tester) async {
       SharedPreferences.setMockInitialValues({
         'user_tanks': jsonEncode([
           Tank.create(name: 'Display Reef', type: 'marine').toJson(),
@@ -130,10 +130,12 @@ void main() {
       expect(find.text('Display Reef'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Display Reef')).dy,
-        lessThan(
-          tester.getTopLeft(
-            find.text('Your intelligent assistant for all things aquatic.'),
-          ).dy,
+        greaterThan(
+          tester
+              .getTopLeft(
+                find.text('Your intelligent assistant for all things aquatic.'),
+              )
+              .dy,
         ),
       );
       await tester.pumpWidget(const SizedBox.shrink());

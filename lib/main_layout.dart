@@ -39,7 +39,7 @@ class MainLayout extends StatelessWidget {
                   Navigator.pushNamed(context, '/tools');
                   break;
                 case 'customize':
-                  shell?.customize();
+                  Navigator.pushNamed(context, '/appearance');
                   break;
               }
             },
@@ -50,17 +50,29 @@ class MainLayout extends StatelessWidget {
                 child: Text(l10n.toolsAndResources),
               ),
               if (shell != null)
-                PopupMenuItem(
-                  value: 'customize',
-                  child: Text(l10n.navigationCustomize),
-                ),
+                PopupMenuItem(value: 'customize', child: Text(l10n.appearance)),
             ],
           ),
         ],
       ),
-      body: child,
-      bottomNavigationBar: bottomNavigationBar,
-      floatingActionButton: floatingActionButton,
+      body: Padding(
+        padding: EdgeInsets.only(
+          bottom: bottomNavigationBar == null ? shell?.bottomClearance ?? 0 : 0,
+        ),
+        child: child,
+      ),
+      bottomNavigationBar: bottomNavigationBar == null
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(bottom: shell?.bottomClearance ?? 0),
+              child: bottomNavigationBar,
+            ),
+      floatingActionButton: floatingActionButton == null
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(bottom: shell?.bottomClearance ?? 0),
+              child: floatingActionButton,
+            ),
     );
   }
 }

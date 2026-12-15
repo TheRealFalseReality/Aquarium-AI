@@ -15,11 +15,17 @@ const selection = [
 
 class FailingPreferences implements SharedPreferences {
   @override
+  bool? getBool(String key) => null;
+
+  @override
   List<String>? getStringList(String key) =>
       selection.map((destination) => destination.name).toList();
 
   @override
   Future<bool> setStringList(String key, List<String> value) async => false;
+
+  @override
+  Future<bool> setBool(String key, bool value) async => false;
 
   @override
   Future<bool> remove(String key) async => throw StateError('remove failed');
@@ -36,30 +42,17 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test(
-    'defaults adapt to tanks and AI and contain five unique destinations',
-    () {
-      for (final hasTanks in [false, true]) {
-        for (final aiEnabled in [false, true]) {
-          final defaults = defaultDestinations(
-            hasTanks: hasTanks,
-            aiEnabled: aiEnabled,
-          );
-          expect(defaults, [
-            AppDestination.home,
-            AppDestination.tools,
-            if (aiEnabled && !hasTanks)
-              AppDestination.ai
-            else
-              AppDestination.tanks,
-            AppDestination.community,
-            AppDestination.profile,
-          ]);
-          expect(defaults.toSet(), hasLength(5));
-        }
-      }
-    },
-  );
+  test('defaults place Tanks in the center and Settings on the right', () {
+    final defaults = defaultDestinations();
+    expect(defaults, [
+      AppDestination.home,
+      AppDestination.tools,
+      AppDestination.tanks,
+      AppDestination.community,
+      AppDestination.settings,
+    ]);
+    expect(defaults.toSet(), hasLength(5));
+  });
 
   test(
     'saves stable IDs, reloads them, and keeps custom selection fixed',
@@ -97,14 +90,37 @@ void main() {
       final second = ProviderContainer();
       final restored = second.read(navigationPreferencesProvider.notifier);
       await restored.initialized;
-      for (final hasTanks in [false, true]) {
-        defaultDestinations(hasTanks: hasTanks, aiEnabled: true);
-        expect(
-          second.read(navigationPreferencesProvider).customDestinations,
-          selection,
-        );
-      }
+      expect(
+        second.read(navigationPreferencesProvider).customDestinations,
+        selection,
+      );
       second.dispose();
+    },
+  );
+
+  test(
+    'chat shortcut dismissal persists and can be restored independently',
+    () async {
+      final first = NavigationPreferencesNotifier();
+      await first.initialized;
+      expect(first.debugState.showChatAssistant, isTrue);
+      expect(await first.setChatAssistantVisible(false), isTrue);
+      expect(await first.save(selection), isTrue);
+      expect(first.debugState.showChatAssistant, isFalse);
+      first.dispose();
+
+      final restored = NavigationPreferencesNotifier();
+      await restored.initialized;
+      expect(restored.debugState.showChatAssistant, isFalse);
+      expect(restored.debugState.customDestinations, selection);
+      expect(await restored.reset(), isTrue);
+      expect(restored.debugState.showChatAssistant, isFalse);
+      expect(await restored.setChatAssistantVisible(true), isTrue);
+      expect(
+        (await SharedPreferences.getInstance()).getBool(showChatAssistantKey),
+        isTrue,
+      );
+      restored.dispose();
     },
   );
 
@@ -205,17 +221,16 @@ void main() {
       );
       await notifier.initialized;
       expect(notifier.debugState.customDestinations, selection);
-      expect(
-        await notifier.save(
-          defaultDestinations(hasTanks: false, aiEnabled: true),
-        ),
-        isFalse,
-      );
+      expect(await notifier.save(defaultDestinations()), isFalse);
       expect(notifier.debugState.customDestinations, selection);
       expect(notifier.debugState.error, isNotNull);
       expect(await notifier.reset(), isFalse);
       expect(notifier.debugState.customDestinations, selection);
       expect(notifier.debugState.error, contains('remove failed'));
+      expect(await notifier.setChatAssistantVisible(false), isFalse);
+      expect(notifier.debugState.showChatAssistant, isTrue);
+      expect(notifier.debugState.customDestinations, selection);
+      expect(notifier.debugState.error, contains('chat shortcut'));
       notifier.dispose();
     },
   );

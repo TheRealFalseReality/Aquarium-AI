@@ -12,6 +12,7 @@ import '../services/analytics_service.dart';
 import '../theme_colors.dart';
 import '../theme_provider.dart';
 import '../widgets/remove_ads_dialog.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 
 class AppearanceScreen extends ConsumerStatefulWidget {
   const AppearanceScreen({super.key});
@@ -45,20 +46,33 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
         children: [
           Text(
             l10n.appearance,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.headlineLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             l10n.appearanceSubtitle,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: cs.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
+          if (NavigationShellScope.maybeOf(context) case final shell?) ...[
+            Card(
+              child: ListTile(
+                leading: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(Icons.space_dashboard_outlined),
+                ),
+                title: Text(l10n.navigationCustomize),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: shell.customize,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
 
           // ── Light / Dark / System ──────────────────────────────────────
           Card(

@@ -28,18 +28,23 @@ y cómo sacarles el máximo partido.
 
 ## Navegación
 
-La barra inferior en teléfonos y la barra lateral en pantallas anchas ofrecen
-cinco accesos: Inicio, Herramientas y Recursos, IA o Mis acuarios, Comunidad y
-Mi perfil. Por defecto, el acceso central abre IA si no tienes acuarios y Mis
-acuarios si tienes alguno. Ambos están disponibles desde Inicio, siempre que
-la IA esté activada.
+La barra inferior flotante en teléfonos y la barra lateral en pantallas anchas
+ofrecen cinco accesos predeterminados: Inicio, Herramientas, Mis acuarios,
+Comunidad y Configuración. El botón central destacado abre Mis acuarios por
+defecto. La aplicación comienza en Inicio incluso sin acuarios; los acuarios
+guardados aparecen debajo de la bienvenida y los recordatorios. Abre tu perfil
+desde el icono de cuenta en Comunidad.
 
-Abre el menú de tres puntos de la barra superior y elige **Personalizar
-navegación** para cambiar cualquier posición. Al elegir un destino ya usado,
-se intercambian las posiciones. Guarda los cambios o restablece la navegación
-adaptable. Tus elecciones personalizadas no cambian al añadir o eliminar
-acuarios. El menú siempre ofrece **Configuración** y **Herramientas y Recursos**,
+Abre el menú de tres puntos y elige **Apariencia**, después **Personalizar
+navegación inferior**, para cambiar cualquier posición. Al elegir un destino ya
+usado, se intercambian las posiciones. **Restablecer valores predeterminados**
+restaura los cinco accesos. Las personalizaciones existentes se conservan.
+El menú siempre ofrece **Configuración** y **Herramientas y Recursos**,
 aunque no estén en la barra de navegación.
+
+El acceso flotante de la derecha abre el chat cuando la IA está activada.
+Ocúltalo con el botón de cerrar y restáuralo en **Configuración → Mostrar chat
+de IA flotante**. Ocultarlo no desactiva la IA ni la elimina de Herramientas.
 
 Herramientas y Recursos contiene las demás herramientas y guías. Las
 personalizaciones Founder de la antigua barra lateral siguen controlando el

@@ -29,17 +29,23 @@ Welcome to **Aquarium AI**! This guide explains every tool in the app and how to
 
 ## Navigation
 
-The bottom bar on phones and the rail on wider screens provide five shortcuts:
-Home, Tools & Resources, AI or My Tanks, Community, and My Profile. By default,
-the center shortcut opens AI when you have no tanks and My Tanks when you have
-tanks. Home always provides access to both, subject to the AI setting.
+The floating bottom bar on phones and the rail on wider screens provide five
+default shortcuts: Home, Tools, My Tanks, Community, and Settings. The highlighted
+center shortcut always opens My Tanks by default. Home remains the starting
+screen even without tanks; saved tanks appear below the welcome and reminder
+sections. Open your profile using the account icon in Community.
 
-Open the three-dot menu in the app bar and choose **Customize navigation** to
-change any position. Choosing an existing destination swaps the two positions.
-Save your changes, or choose **Reset to adaptive default** to restore automatic
-center switching. Custom choices stay fixed when your tank count changes.
+Open the three-dot menu in the app bar and choose **Appearance**, then
+**Customize bottom navigation** to change any position. Choosing an existing
+destination swaps the two positions. Save your changes, or choose **Reset to
+default** to restore the five default shortcuts. Existing custom choices stay
+fixed.
 The same menu always provides **Settings** and **Tools & Resources**, even if
 you remove them from the navigation bar.
+
+The floating chat shortcut on the right opens AI Chatbot when AI is enabled.
+Dismiss it with its close button; restore it using **Settings → Show floating
+AI chat**. Hiding this shortcut does not disable AI or remove it from Tools.
 
 Tools & Resources contains the app's other tools and guides. Existing Founder
 customizations for the former sidebar now control the order and visibility of
