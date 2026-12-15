@@ -15,17 +15,11 @@ const selection = [
 
 class FailingPreferences implements SharedPreferences {
   @override
-  bool? getBool(String key) => null;
-
-  @override
   List<String>? getStringList(String key) =>
       selection.map((destination) => destination.name).toList();
 
   @override
   Future<bool> setStringList(String key, List<String> value) async => false;
-
-  @override
-  Future<bool> setBool(String key, bool value) async => false;
 
   @override
   Future<bool> remove(String key) async => throw StateError('remove failed');
@@ -42,8 +36,8 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('defaults place Tanks in the center and Settings on the right', () {
-    final defaults = defaultDestinations();
+  test('defaults swap Home and Tanks based on saved tanks', () {
+    final defaults = defaultDestinations(hasTanks: true);
     expect(defaults, [
       AppDestination.home,
       AppDestination.tools,
@@ -52,6 +46,13 @@ void main() {
       AppDestination.settings,
     ]);
     expect(defaults.toSet(), hasLength(5));
+    expect(defaultDestinations(hasTanks: false), [
+      AppDestination.tanks,
+      AppDestination.tools,
+      AppDestination.home,
+      AppDestination.community,
+      AppDestination.settings,
+    ]);
   });
 
   test(
@@ -95,32 +96,6 @@ void main() {
         selection,
       );
       second.dispose();
-    },
-  );
-
-  test(
-    'chat shortcut dismissal persists and can be restored independently',
-    () async {
-      final first = NavigationPreferencesNotifier();
-      await first.initialized;
-      expect(first.debugState.showChatAssistant, isTrue);
-      expect(await first.setChatAssistantVisible(false), isTrue);
-      expect(await first.save(selection), isTrue);
-      expect(first.debugState.showChatAssistant, isFalse);
-      first.dispose();
-
-      final restored = NavigationPreferencesNotifier();
-      await restored.initialized;
-      expect(restored.debugState.showChatAssistant, isFalse);
-      expect(restored.debugState.customDestinations, selection);
-      expect(await restored.reset(), isTrue);
-      expect(restored.debugState.showChatAssistant, isFalse);
-      expect(await restored.setChatAssistantVisible(true), isTrue);
-      expect(
-        (await SharedPreferences.getInstance()).getBool(showChatAssistantKey),
-        isTrue,
-      );
-      restored.dispose();
     },
   );
 
@@ -221,16 +196,15 @@ void main() {
       );
       await notifier.initialized;
       expect(notifier.debugState.customDestinations, selection);
-      expect(await notifier.save(defaultDestinations()), isFalse);
+      expect(
+        await notifier.save(defaultDestinations(hasTanks: false)),
+        isFalse,
+      );
       expect(notifier.debugState.customDestinations, selection);
       expect(notifier.debugState.error, isNotNull);
       expect(await notifier.reset(), isFalse);
       expect(notifier.debugState.customDestinations, selection);
       expect(notifier.debugState.error, contains('remove failed'));
-      expect(await notifier.setChatAssistantVisible(false), isFalse);
-      expect(notifier.debugState.showChatAssistant, isTrue);
-      expect(notifier.debugState.customDestinations, selection);
-      expect(notifier.debugState.error, contains('chat shortcut'));
       notifier.dispose();
     },
   );

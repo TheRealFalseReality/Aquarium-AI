@@ -1,10 +1,11 @@
+import 'dart:convert';
+
 import 'package:fish_ai/l10n/app_localizations.dart';
 import 'package:fish_ai/main_layout.dart';
 import 'package:fish_ai/models/tank.dart';
 import 'package:fish_ai/providers/navigation_preferences_provider.dart';
 import 'package:fish_ai/providers/tank_provider.dart';
 import 'package:fish_ai/providers/purchase_provider.dart';
-import 'package:fish_ai/providers/app_settings_provider.dart';
 import 'package:fish_ai/screens/appearance_screen.dart';
 import 'package:fish_ai/screens/welcome_screen.dart';
 import 'package:fish_ai/widgets/adaptive_navigation_shell.dart';
@@ -58,12 +59,12 @@ void main() {
                 ? const AppearanceScreen()
                 : MainLayout(
                     title: settings.name ?? '/',
-                    child: Column(
-                      children: [
-                        Text('page ${settings.name}'),
-                        if (settings.name == '/settings')
-                          const Material(child: ChatAssistantSetting()),
-                      ],
+                    child: SizedBox.expand(
+                      key: const ValueKey('page-surface'),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text('page ${settings.name}'),
+                      ),
                     ),
                   ),
           ),
@@ -77,77 +78,170 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Appearance').last);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Customize bottom navigation'),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(AppearanceScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.drag(find.byType(AppearanceScreen), const Offset(0, -350));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Customize bottom navigation'));
     await tester.pumpAndSettle();
   }
 
+  testWidgets('floating bar highlights the selected tab at a narrow width', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      app(GlobalKey<NavigatorState>(), RootNavigationObserver()),
+    );
+    await tester.pumpAndSettle();
+
+    final bar = find.byKey(const ValueKey('floating-navigation'));
+    expect(tester.getRect(bar).left, greaterThan(0));
+    expect(tester.getRect(bar).bottom, lessThan(740));
+    expect(
+      tester.getRect(find.byKey(const ValueKey('page-surface'))).bottom,
+      greaterThan(tester.getRect(bar).top),
+    );
+    expect(
+      tester.getCenter(find.text('Settings')).dx,
+      greaterThan(tester.getCenter(find.text('Community')).dx),
+    );
+    expect(
+      tester.getCenter(find.text('My Tanks')).dx,
+      lessThan(tester.getCenter(find.text('Home')).dx),
+    );
+    expect(
+      tester
+          .widget<Semantics>(
+            find
+                .ancestor(
+                  of: find.text('Home'),
+                  matching: find.byWidgetPredicate(
+                    (widget) =>
+                        widget is Semantics &&
+                        widget.properties.selected != null,
+                  ),
+                )
+                .first,
+          )
+          .properties
+          .selected,
+      isTrue,
+    );
+    await tester.tap(find.text('My Tanks'));
+    await tester.pumpAndSettle();
+    expect(find.text('page /tank-management'), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(
+            find
+                .ancestor(
+                  of: find.text('My Tanks'),
+                  matching: find.byWidgetPredicate(
+                    (widget) =>
+                        widget is Semantics &&
+                        widget.properties.selected != null,
+                  ),
+                )
+                .first,
+          )
+          .properties
+          .selected,
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a saved tank opens Tanks and swaps the default slots', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'user_tanks': jsonEncode([
+        Tank.create(name: 'Display', type: 'freshwater').toJson(),
+      ]),
+    });
+    await tester.pumpWidget(
+      app(GlobalKey<NavigatorState>(), RootNavigationObserver()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('page /tank-management'), findsOneWidget);
+    expect(
+      tester.getCenter(find.text('Home')).dx,
+      lessThan(tester.getCenter(find.text('My Tanks')).dx),
+    );
+    expect(find.bySemanticsLabel('Hide chat shortcut'), findsNothing);
+  });
+
+  testWidgets('custom middle destination opens at startup', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      navigationDestinationsKey: [
+        'home',
+        'tools',
+        'community',
+        'tanks',
+        'settings',
+      ],
+    });
+    await tester.pumpWidget(
+      app(GlobalKey<NavigatorState>(), RootNavigationObserver()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('page /community'), findsOneWidget);
+  });
+
   testWidgets(
-    'floating bar fits a narrow screen and emphasizes the Tanks center',
+    'default positions swap without interrupting the current screen',
     (tester) async {
-      tester.view.physicalSize = const Size(320, 740);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         app(GlobalKey<NavigatorState>(), RootNavigationObserver()),
       );
       await tester.pumpAndSettle();
-
-      final bar = find.byKey(const ValueKey('floating-navigation'));
-      expect(tester.getRect(bar).left, greaterThan(0));
-      expect(tester.getRect(bar).bottom, lessThan(740));
-      expect(
-        tester.getCenter(find.text('Settings')).dx,
-        greaterThan(tester.getCenter(find.text('Community')).dx),
-      );
-      expect(
-        tester.getSize(find.byIcon(Icons.water_outlined)).width,
-        greaterThan(tester.getSize(find.byIcon(Icons.home_outlined)).width),
-      );
-      await tester.tap(find.text('My Tanks'));
-      await tester.pumpAndSettle();
-      expect(find.text('page /tank-management'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'chat shortcut opens chat, dismisses persistently and restores in Settings',
-    (tester) async {
-      final key = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(app(key, RootNavigationObserver()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('AI Chatbot'));
-      await tester.pumpAndSettle();
-      expect(find.text('page /chatbot'), findsOneWidget);
-      expect(find.bySemanticsLabel('Hide chat shortcut'), findsNothing);
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
-      key.currentState!.pushNamed('/chatbot');
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Hide chat shortcut'), findsNothing);
-      key.currentState!.pop();
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Hide chat shortcut'));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('AI Chatbot'), findsNothing);
-      expect(
-        (await SharedPreferences.getInstance()).getBool(showChatAssistantKey),
-        isFalse,
-      );
-      await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(SwitchListTile));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('AI Chatbot'), findsOneWidget);
       final container = ProviderScope.containerOf(
-        tester.element(find.byType(SwitchListTile)),
+        tester.element(find.text('page /')),
       );
-      await container.read(appSettingsProvider.notifier).setEnableAI(false);
+      (container.read(tankProvider.notifier) as TestTankNotifier).setTanks([
+        Tank.create(name: 'A', type: 'freshwater'),
+      ]);
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('AI Chatbot'), findsNothing);
+      expect(find.text('page /'), findsOneWidget);
+      expect(
+        tester.getCenter(find.text('Home')).dx,
+        lessThan(tester.getCenter(find.text('My Tanks')).dx),
+      );
     },
   );
+
+  testWidgets('disabled AI in the startup slot falls back to Home', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'enableAI': false,
+      navigationDestinationsKey: [
+        'home',
+        'tools',
+        'ai',
+        'community',
+        'settings',
+      ],
+    });
+    await tester.pumpWidget(
+      app(GlobalKey<NavigatorState>(), RootNavigationObserver()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('page /'), findsOneWidget);
+    expect(find.text('page /chatbot'), findsNothing);
+  });
 
   testWidgets(
     'welcome branding remains visible without overflow on small screens',
@@ -312,7 +406,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.state<FormFieldState<AppDestination>>(fields.at(3)).value,
-      AppDestination.tanks,
+      AppDestination.home,
     );
     expect(
       tester.state<FormFieldState<AppDestination>>(fields.at(2)).value,
@@ -333,6 +427,28 @@ void main() {
     key.currentState!.pushReplacementNamed('/');
     await tester.pumpAndSettle();
     expect(find.text('Tools'), findsOneWidget);
+  });
+
+  testWidgets('onboarding completion opens the configured startup destination', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      navigationDestinationsKey: [
+        'home',
+        'tools',
+        'community',
+        'tanks',
+        'settings',
+      ],
+    });
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(app(key, RootNavigationObserver()));
+    key.currentState!.pushNamed('/onboarding');
+    await tester.pumpAndSettle();
+    expect(find.text('page /onboarding'), findsOneWidget);
+    key.currentState!.pushReplacementNamed('/');
+    await tester.pumpAndSettle();
+    expect(find.text('page /community'), findsOneWidget);
   });
 
   testWidgets('a modal blocks navigation until it closes', (tester) async {

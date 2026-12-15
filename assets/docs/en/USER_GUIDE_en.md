@@ -30,22 +30,22 @@ Welcome to **Aquarium AI**! This guide explains every tool in the app and how to
 ## Navigation
 
 The floating bottom bar on phones and the rail on wider screens provide five
-default shortcuts: Home, Tools, My Tanks, Community, and Settings. The highlighted
-center shortcut always opens My Tanks by default. Home remains the starting
-screen even without tanks; saved tanks appear below the welcome and reminder
-sections. Open your profile using the account icon in Community.
+default shortcuts. Without tanks, My Tanks is first and Home is in the center;
+with tanks, Home is first and My Tanks is in the center. The center destination
+opens at startup. The currently selected shortcut is highlighted. Saved tanks
+also appear on Home below the welcome and reminder sections. Open your profile
+using the account icon in Community.
 
 Open the three-dot menu in the app bar and choose **Appearance**, then
-**Customize bottom navigation** to change any position. Choosing an existing
+**Layout Customization → Customize bottom navigation** to change any position.
+Position 3 determines the screen opened at startup. Choosing an existing
 destination swaps the two positions. Save your changes, or choose **Reset to
-default** to restore the five default shortcuts. Existing custom choices stay
-fixed.
+default** to restore the tank-aware layout. Existing custom choices stay fixed.
 The same menu always provides **Settings** and **Tools & Resources**, even if
 you remove them from the navigation bar.
 
-The floating chat shortcut on the right opens AI Chatbot when AI is enabled.
-Dismiss it with its close button; restore it using **Settings → Show floating
-AI chat**. Hiding this shortcut does not disable AI or remove it from Tools.
+Open AI Chatbot from Home or Tools when AI is enabled. The What's New card
+appears on Home when a new release is available.
 
 Tools & Resources contains the app's other tools and guides. Existing Founder
 customizations for the former sidebar now control the order and visibility of

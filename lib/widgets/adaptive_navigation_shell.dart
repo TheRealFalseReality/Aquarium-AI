@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/navigation_preferences_provider.dart';
+import '../providers/tank_provider.dart';
 import '../services/analytics_service.dart';
 
 class NavigationShellScope extends InheritedWidget {
@@ -139,6 +140,9 @@ class _AdaptiveNavigationShellState
     extends ConsumerState<AdaptiveNavigationShell> {
   AppDestination _selected = AppDestination.home;
   bool _navigationHidden = false;
+  bool _startupPending = true;
+  bool _startupScheduled = false;
+  bool _wasOnboarding = false;
   final Set<AppDestination> _visited = {AppDestination.home};
   final Map<AppDestination, GlobalKey<NavigatorState>> _navigatorKeys = {};
   final Map<AppDestination, HeroController> _heroControllers = {};
@@ -186,8 +190,12 @@ class _AdaptiveNavigationShellState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
+          if (_wasOnboarding && route?.settings.name == '/') {
+            _startupPending = true;
+          }
           _selected = AppDestination.home;
           _navigationHidden = route?.settings.name == '/onboarding';
+          _wasOnboarding = _navigationHidden;
         });
       }
     });
@@ -264,6 +272,7 @@ class _AdaptiveNavigationShellState
   }
 
   void _select(AppDestination destination) {
+    _startupPending = false;
     if (_requiresAi(destination) && !ref.read(appSettingsProvider).enableAI) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -446,9 +455,32 @@ class _AdaptiveNavigationShellState
     final l10n = AppLocalizations.of(context)!;
     final preferences = ref.watch(navigationPreferencesProvider);
     final settings = ref.watch(appSettingsProvider);
-    final loading = preferences.isLoading || settings.isLoading;
+    final tanks = ref.watch(tankProvider);
+    final loading =
+        preferences.isLoading || settings.isLoading || tanks.isLoading;
     final destinations =
-        preferences.customDestinations ?? defaultDestinations();
+        preferences.customDestinations ??
+        defaultDestinations(hasTanks: tanks.tanks.isNotEmpty);
+    if (_startupPending && !_startupScheduled && !loading) {
+      _startupScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _startupScheduled = false;
+        if (!mounted || !_startupPending) return;
+        if (_navigationHidden ||
+            (_activeModals[AppDestination.home] ?? false) ||
+            _activePages[AppDestination.home] != '/') {
+          return;
+        }
+        final destination = destinations[2];
+        setState(() {
+          _startupPending = false;
+          _selected = _requiresAi(destination) && !settings.enableAI
+              ? AppDestination.home
+              : destination;
+          _visited.add(_selected);
+        });
+      });
+    }
     final index = destinations.indexOf(_selected);
     final visited = _visited.toList();
     final colors = Theme.of(context).colorScheme;
@@ -572,32 +604,32 @@ class _AdaptiveNavigationShellState
                                           Container(
                                             padding: EdgeInsets.symmetric(
                                               horizontal: 10,
-                                              vertical: position == 2 ? 8 : 4,
+                                              vertical: 4,
                                             ),
                                             decoration: BoxDecoration(
-                                              border: position == 2
+                                              border:
+                                                  destinations[position] ==
+                                                      _selected
                                                   ? Border.all(
                                                       color: colors.primary,
                                                       width: 1.5,
                                                     )
                                                   : null,
-                                              color: position == 2
+                                              color:
+                                                  destinations[position] ==
+                                                      _selected
                                                   ? colors.primaryContainer
-                                                  : destinations[position] ==
-                                                        _selected
-                                                  ? colors.secondaryContainer
                                                   : Colors.transparent,
                                               borderRadius:
                                                   BorderRadius.circular(20),
                                             ),
                                             child: Icon(
                                               _icon(destinations[position]),
-                                              size: position == 2 ? 30 : 24,
-                                              color: position == 2
+                                              size: 24,
+                                              color:
+                                                  destinations[position] ==
+                                                      _selected
                                                   ? colors.onPrimaryContainer
-                                                  : destinations[position] ==
-                                                        _selected
-                                                  ? colors.onSecondaryContainer
                                                   : colors.onSurfaceVariant,
                                             ),
                                           ),
@@ -630,130 +662,10 @@ class _AdaptiveNavigationShellState
                     ),
                   ),
                 ),
-              if (showNavigation &&
-                  !keyboardOpen &&
-                  !modalActive &&
-                  preferences.showChatAssistant &&
-                  settings.enableAI &&
-                  _selected != AppDestination.ai &&
-                  _activePages[_selected] != '/chatbot')
-                Positioned(
-                  right: 16,
-                  bottom: bottomClearance + 88,
-                  child: Material(
-                    elevation: 6,
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(28),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _ChatShortcutButton(
-                          label: l10n.aiChatbot,
-                          onTap: () => _select(AppDestination.ai),
-                          icon: Icons.chat_bubble_outline,
-                        ),
-                        _ChatShortcutButton(
-                          label: l10n.hideChatAssistant,
-                          onTap: () async {
-                            final ok = await ref
-                                .read(navigationPreferencesProvider.notifier)
-                                .setChatAssistantVisible(false);
-                            if (!mounted) return;
-                            if (ok) {
-                              _logCustomization('chat_shortcut_hidden');
-                            } else {
-                              final currentContext =
-                                  _selected == AppDestination.home
-                                  ? widget.rootNavigatorKey.currentContext
-                                  : _navigatorKeys[_selected]?.currentContext;
-                              if (currentContext != null &&
-                                  currentContext.mounted) {
-                                ScaffoldMessenger.of(currentContext)
-                                    .showSnackBar(
-                                      SnackBar(
-                                        content: Text(l10n.navigationSaveError),
-                                      ),
-                                    );
-                              }
-                            }
-                          },
-                          icon: Icons.close,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _ChatShortcutButton extends StatelessWidget {
-  const _ChatShortcutButton({
-    required this.label,
-    required this.onTap,
-    required this.icon,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    button: true,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(28),
-      child: SizedBox(
-        width: 48,
-        height: 48,
-        child: Icon(
-          icon,
-          color: Theme.of(context).colorScheme.onPrimaryContainer,
-        ),
-      ),
-    ),
-  );
-}
-
-class ChatAssistantSetting extends ConsumerWidget {
-  const ChatAssistantSetting({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final preferences = ref.watch(navigationPreferencesProvider);
-    return SwitchListTile(
-      title: Text(l10n.showChatAssistant),
-      subtitle: Text(l10n.showChatAssistantDescription),
-      value: preferences.showChatAssistant,
-      onChanged: preferences.isLoading
-          ? null
-          : (value) async {
-              final ok = await ref
-                  .read(navigationPreferencesProvider.notifier)
-                  .setChatAssistantVisible(value);
-              if (!context.mounted) return;
-              if (!ok) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.navigationSaveError)),
-                );
-                return;
-              }
-              AnalyticsService.logSettingsChange(
-                settingName: 'show_chat_assistant',
-                newValue: value.toString(),
-              ).catchError((Object error, StackTrace stack) {
-                debugPrint(
-                  'Could not log chat shortcut setting change: $error',
-                );
-              });
-            },
     );
   }
 }

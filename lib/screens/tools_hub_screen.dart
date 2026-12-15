@@ -131,7 +131,9 @@ class _ToolsHubScreenState extends ConsumerState<ToolsHubScreen> {
     return MainLayout(
       title: l10n.toolsAndResources,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Text(
             l10n.toolsAndResources,

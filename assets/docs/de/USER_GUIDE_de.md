@@ -29,23 +29,23 @@ wie Sie es optimal nutzen können.
 ## Navigation
 
 Die schwebende untere Leiste auf Smartphones und die seitliche Leiste auf
-breiten Bildschirmen bieten standardmäßig Start, Tools, Meine Aquarien,
-Community und Einstellungen. Das hervorgehobene mittlere Ziel öffnet
-standardmäßig immer Meine Aquarien. Auch ohne Aquarium startet die App auf
-Start. Gespeicherte Aquarien stehen unter Begrüßung und Erinnerungen.
+breiten Bildschirmen bieten fünf Ziele. Ohne Aquarien steht Meine Aquarien an
+erster Stelle und Start in der Mitte; mit Aquarien tauschen sie die Plätze.
+Beim Start öffnet sich das mittlere Ziel. Das ausgewählte Ziel wird
+hervorgehoben. Gespeicherte Aquarien stehen auf Start unter Begrüßung und
+Erinnerungen.
 Dein Profil erreichst du über das Kontosymbol in Community.
 
-Öffne das Drei-Punkte-Menü und wähle **Darstellung**, dann **Untere Navigation
-anpassen**, um jede Position zu ändern. Ein bereits gewähltes Ziel tauscht die
-Positionen. **Standard wiederherstellen** stellt die fünf Standardziele wieder
-her. Bereits angepasste Positionen bleiben erhalten.
+Öffne das Drei-Punkte-Menü und wähle **Darstellung**, dann unter **Layout-Anpassung**
+die Option **Untere Navigation anpassen**. Position 3 bestimmt die
+Startseite. Ein bereits gewähltes Ziel tauscht die Positionen. **Standard
+wiederherstellen** stellt das aquariumabhängige Layout wieder her. Bereits
+angepasste Positionen bleiben erhalten.
 Das Menü bietet immer **Einstellungen** und **Tools & Ressourcen**, auch wenn
 sie nicht in der Navigationsleiste stehen.
 
-Die schwebende Chat-Verknüpfung rechts öffnet den KI-Chat, wenn KI aktiviert
-ist. Blende sie mit dem Schließen-Symbol aus und stelle sie unter
-**Einstellungen → Schwebenden KI-Chat anzeigen** wieder her. KI bleibt
-weiterhin über Tools erreichbar.
+Öffne den KI-Chat über Start oder Tools, wenn KI aktiviert ist. Die Karte mit
+Neuerungen erscheint bei einer neuen Version auf Start.
 
 Tools & Ressourcen enthält weitere Werkzeuge und Anleitungen. Bisherige
 Founder-Anpassungen der Seitenleiste bestimmen dort weiterhin Reihenfolge und

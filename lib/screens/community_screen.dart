@@ -164,7 +164,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 4, bottom: 80),
+      padding: EdgeInsets.only(
+        top: 4, bottom: 80 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: items.length,
       itemBuilder: (context, i) {
         final item = items[i];
@@ -192,7 +194,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final cs = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.fromLTRB(
+          32, 32, 32, 32 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

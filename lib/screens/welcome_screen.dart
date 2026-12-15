@@ -929,6 +929,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     return _ChangelogBannerSlide(
       child: Material(
         color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
         child: Row(
           children: [
             // Tappable area – opens ChangelogScreen
@@ -1171,19 +1173,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
     return MainLayout(
       title: l10n.welcomeTitle,
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedSize(
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOut,
-            child: _showChangelogBanner
-                ? _buildChangelogBanner(context)
-                : const SizedBox.shrink(),
-          ),
-          const AdBanner(),
-        ],
-      ),
+      bottomNavigationBar: const AdBanner(),
       child: isLoading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
@@ -1223,33 +1213,41 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       ),
                       const SizedBox(height: 32),
 
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOut,
+                        child: _showChangelogBanner
+                            ? Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: _buildChangelogBanner(context),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      if (appSettings.enableAI) ...[
+                        Card(
+                          elevation: 0,
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          child: ListTile(
+                            leading: const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(Icons.auto_awesome_outlined),
+                            ),
+                            title: Text(l10n.aiChatbot),
+                            subtitle: Text(l10n.aiChatbotDrawerDescription),
+                            trailing: const Icon(Icons.arrow_forward),
+                            onTap: () => Navigator.pushNamed(context, '/chatbot'),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+
                       if (tankState.isLoading)
                         const Center(child: CircularProgressIndicator())
                       else if (tankState.error != null &&
                           tankState.tanks.isEmpty)
                         Text(l10n.errorLoadingTanks)
                       else if (tankCount == 0) ...[
-                        if (appSettings.enableAI) ...[
-                          Card(
-                            elevation: 0,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primaryContainer,
-                            child: ListTile(
-                              leading: const SizedBox(
-                                width: 40,
-                                height: 40,
-                                child: Icon(Icons.auto_awesome_outlined),
-                              ),
-                              title: Text(l10n.aiChatbot),
-                              subtitle: Text(l10n.aiChatbotDrawerDescription),
-                              trailing: const Icon(Icons.arrow_forward),
-                              onTap: () =>
-                                  Navigator.pushNamed(context, '/chatbot'),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
                         _buildMyTanksSection(
                           context,
                           tankState,

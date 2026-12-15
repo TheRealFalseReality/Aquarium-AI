@@ -348,6 +348,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(tank.name), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(find.text('A private note'), findsNothing);
       expect(find.text('Get Stocking Ideas'), findsOneWidget);
       expect(find.text('Compatibility Analysis'), findsOneWidget);
@@ -414,9 +415,19 @@ void main() {
     });
 
     testWidgets('TankManagementScreen empty state', (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: true, isLoading: false),
+              ),
+            ),
+          ],
           child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: const TankManagementScreen(),
           ),
         ),
@@ -428,6 +439,7 @@ void main() {
       // Should show empty state
       expect(find.text('No Tanks Yet'), findsOneWidget);
       expect(find.text('Create Your First Tank'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
       expect(find.byIcon(Icons.water), findsOneWidget);
     });
 

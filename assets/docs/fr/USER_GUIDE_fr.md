@@ -29,23 +29,22 @@ comment en tirer le meilleur parti.
 ## Navigation
 
 La barre inférieure flottante sur téléphone et le rail sur grand écran proposent
-cinq accès par défaut : Accueil, Outils, Mes bacs, Communauté et Paramètres.
-Le bouton central mis en valeur ouvre toujours Mes bacs par défaut. L'application
-démarre sur l'accueil même sans bac ; les bacs enregistrés apparaissent sous
-l'accueil et les rappels. Ouvrez votre profil avec l'icône de compte dans
+cinq accès. Sans bac, Mes bacs est en premier et Accueil au centre ; avec des
+bacs, leurs positions sont inversées. L'application ouvre la destination centrale
+au démarrage et met en valeur l'accès sélectionné. Les bacs enregistrés
+apparaissent aussi sous l'accueil et les rappels. Ouvrez votre profil avec l'icône de compte dans
 Communauté.
 
 Ouvrez le menu à trois points et choisissez **Apparence**, puis **Personnaliser
-la navigation inférieure** pour modifier chaque position. Choisir une destination
+la navigation inférieure** dans **Personnalisation de la disposition** pour
+modifier chaque position. La position 3 détermine l'écran initial. Choisir une destination
 déjà utilisée échange les positions. **Rétablir les valeurs par défaut** restaure
-les cinq accès. Les personnalisations existantes sont conservées.
+la disposition adaptée aux bacs. Les personnalisations existantes sont conservées.
 Le menu donne toujours accès aux **Paramètres**
 et aux **Outils & Ressources**, même sans ces raccourcis dans la navigation.
 
-Le raccourci flottant à droite ouvre le chat lorsque l'IA est activée.
-Masquez-le avec le bouton de fermeture et rétablissez-le dans **Paramètres →
-Afficher le chat IA flottant**. Cela ne désactive pas l'IA, toujours accessible
-depuis Outils.
+Ouvrez le chat depuis Accueil ou Outils lorsque l'IA est activée. La carte des
+nouveautés apparaît sur l'accueil lorsqu'une nouvelle version est disponible.
 
 Outils & Ressources regroupe les autres outils et guides. Les personnalisations
 Founder de l'ancienne barre latérale continuent de régler l'ordre et la

@@ -318,7 +318,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
     return MainLayout(
       title: l10n.myTanks,
       bottomNavigationBar: const AdBanner(),
-      floatingActionButton: _isSortMenuExpanded
+      floatingActionButton: _isSortMenuExpanded || tankState.tanks.isEmpty
           ? null
           : FloatingActionButton.extended(
         onPressed: () {
@@ -391,8 +391,10 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -581,14 +583,18 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
             columnCount,
             adsRemoved: adsRemoved,
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 96)),
+          SliverToBoxAdapter(
+            child: SizedBox(height: 96 + MediaQuery.paddingOf(context).bottom),
+          ),
         ],
       );
     }
 
     // Use list layout for mobile devices with native ads
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: EdgeInsets.fromLTRB(
+        16, 16, 16, 96 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: _calculateListItemCount(sortedTanks.length),
       itemBuilder: (context, index) {
         return _buildListItem(

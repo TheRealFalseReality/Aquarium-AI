@@ -128,6 +128,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Display Reef'), findsOneWidget);
+      expect(find.text('AI Chatbot'), findsWidgets);
       expect(
         tester.getTopLeft(find.text('Display Reef')).dy,
         greaterThan(
@@ -237,8 +238,21 @@ void main() {
   });
 
   group('Changelog Banner Tests', () {
+    Widget bannerApp() => ProviderScope(
+      overrides: [
+        purchaseProvider.overrideWith(
+          (ref) => PurchaseNotifier.test(
+            const PurchaseState(adsRemoved: true, isLoading: false),
+          ),
+        ),
+      ],
+      child: _localizedApp(home: const WelcomeScreen()),
+    );
+
     setUp(() {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
       PackageInfo.setMockInitialValues(
         appName: 'Aquarium AI',
         packageName: 'com.test.app',
@@ -250,10 +264,12 @@ void main() {
 
     testWidgets('Banner shows on new app version', (WidgetTester tester) async {
       // No stored version → treat as new install / upgrade
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
 
       await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+        bannerApp(),
       );
       await tester.pumpAndSettle();
 
@@ -268,10 +284,11 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'changelog_shown_version': '2.0.0',
         'changelog_banner_shown_at': oneDayAgo,
+        'api_key_dialog_never_show_again': true,
       });
 
       await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+        bannerApp(),
       );
       await tester.pumpAndSettle();
 
@@ -286,10 +303,11 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'changelog_shown_version': '2.0.0',
         'changelog_banner_shown_at': fourDaysAgo,
+        'api_key_dialog_never_show_again': true,
       });
 
       await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+        bannerApp(),
       );
       await tester.pumpAndSettle();
 
@@ -298,15 +316,19 @@ void main() {
       // Timestamp key should be cleaned up
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('changelog_banner_shown_at'), isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner dismisses via close button', (
       WidgetTester tester,
     ) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
 
       await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+        bannerApp(),
       );
       await tester.pumpAndSettle();
 
@@ -325,10 +347,12 @@ void main() {
     testWidgets('Banner tap navigates to ChangelogScreen', (
       WidgetTester tester,
     ) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
 
       await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+        bannerApp(),
       );
       await tester.pumpAndSettle();
 
