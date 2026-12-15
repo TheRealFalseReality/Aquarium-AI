@@ -2451,7 +2451,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       latestByType.putIfAbsent(parameter.parameterType, () => parameter);
     }
     final parameterSummary = latestByType.values
-        .take(5)
         .map(
           (parameter) =>
               '${parameter.parameterType}: ${parameter.value}${parameter.unit == null ? '' : ' ${parameter.unit}'}',
@@ -2466,9 +2465,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               )
               .join(', ');
     final volume = tank.sizeGallons != null
-        ? '${tank.sizeGallons!.toStringAsFixed(0)} gal'
+        ? '${tank.sizeGallons} gal'
         : tank.sizeLiters != null
-        ? '${tank.sizeLiters!.toStringAsFixed(0)} L'
+        ? '${tank.sizeLiters} L'
         : l10n.unknownCompatibility;
 
     return Column(
