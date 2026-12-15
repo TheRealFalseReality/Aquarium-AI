@@ -24,7 +24,6 @@ class MainLayout extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final shell = NavigationShellScope.maybeOf(context);
     return Scaffold(
-      extendBody: true,
       appBar: AppBar(
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
@@ -56,34 +55,9 @@ class MainLayout extends StatelessWidget {
           ),
         ],
       ),
-      body: Builder(
-        builder: (context) {
-          final media = MediaQuery.of(context);
-          final clearance = shell?.bottomClearance ?? 0;
-          return MediaQuery(
-            data: media.copyWith(
-              padding: media.padding.copyWith(
-                bottom: media.padding.bottom > clearance
-                    ? media.padding.bottom
-                    : clearance,
-              ),
-            ),
-            child: child,
-          );
-        },
-      ),
-      bottomNavigationBar: bottomNavigationBar == null
-          ? null
-          : Padding(
-              padding: EdgeInsets.only(bottom: shell?.bottomClearance ?? 0),
-              child: bottomNavigationBar,
-            ),
-      floatingActionButton: floatingActionButton == null
-          ? null
-          : Padding(
-              padding: EdgeInsets.only(bottom: shell?.bottomClearance ?? 0),
-              child: floatingActionButton,
-            ),
+      body: child,
+      bottomNavigationBar: bottomNavigationBar,
+      floatingActionButton: floatingActionButton,
     );
   }
 }

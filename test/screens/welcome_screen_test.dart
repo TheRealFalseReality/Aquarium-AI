@@ -6,6 +6,7 @@ import 'package:fish_ai/screens/fish_compatibility_screen.dart';
 import 'package:fish_ai/screens/welcome_screen.dart';
 import 'package:fish_ai/l10n/app_localizations.dart';
 import 'package:fish_ai/providers/purchase_provider.dart';
+import 'package:fish_ai/widgets/adaptive_navigation_shell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +98,7 @@ void main() {
       expect(find.text('AI Chatbot'), findsWidgets);
       expect(
         tester.getTopLeft(find.text('AI Chatbot').first).dy,
-        lessThan(tester.getTopLeft(find.text('Create Your First Tank')).dy),
+        greaterThan(tester.getTopLeft(find.text('Create Your First Tank')).dy),
       );
 
       expect(
@@ -130,6 +131,10 @@ void main() {
       expect(find.text('Display Reef'), findsOneWidget);
       expect(find.text('AI Chatbot'), findsWidgets);
       expect(
+        tester.getTopLeft(find.text('AI Chatbot').first).dy,
+        greaterThan(tester.getTopLeft(find.text('Display Reef')).dy),
+      );
+      expect(
         tester.getTopLeft(find.text('Display Reef')).dy,
         greaterThan(
           tester
@@ -155,6 +160,13 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: true, isLoading: false),
+              ),
+            ),
+          ],
           child: _localizedApp(
             home: Builder(
               builder: (context) {
@@ -173,6 +185,8 @@ void main() {
       // The dialog should be able to show again after 48 hours
       // This is a basic test structure - in a real scenario we'd need to mock the dialog
       expect(find.byType(WelcomeScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets(
@@ -186,7 +200,16 @@ void main() {
         });
 
         await tester.pumpWidget(
-          ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+          ProviderScope(
+            overrides: [
+              purchaseProvider.overrideWith(
+                (ref) => PurchaseNotifier.test(
+                  const PurchaseState(adsRemoved: true, isLoading: false),
+                ),
+              ),
+            ],
+            child: _localizedApp(home: const WelcomeScreen()),
+          ),
         );
 
         // Wait for the dialog check timer
@@ -195,6 +218,8 @@ void main() {
 
         // The dialog should not show since less than 48 hours have passed
         expect(find.byType(WelcomeScreen), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 2));
       },
     );
 
@@ -238,16 +263,33 @@ void main() {
   });
 
   group('Changelog Banner Tests', () {
-    Widget bannerApp() => ProviderScope(
-      overrides: [
-        purchaseProvider.overrideWith(
-          (ref) => PurchaseNotifier.test(
-            const PurchaseState(adsRemoved: true, isLoading: false),
+    Widget bannerApp() {
+      final key = GlobalKey<NavigatorState>();
+      final observer = RootNavigationObserver();
+      return ProviderScope(
+        overrides: [
+          purchaseProvider.overrideWith(
+            (ref) => PurchaseNotifier.test(
+              const PurchaseState(adsRemoved: true, isLoading: false),
+            ),
           ),
+        ],
+        child: MaterialApp(
+          navigatorKey: key,
+          navigatorObservers: [observer],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MaterialUiCompatibilityBridge(
+            child: AdaptiveNavigationShell(
+              rootNavigator: child!,
+              rootNavigatorKey: key,
+              rootObserver: observer,
+            ),
+          ),
+          home: const WelcomeScreen(),
         ),
-      ],
-      child: _localizedApp(home: const WelcomeScreen()),
-    );
+      );
+    }
 
     setUp(() {
       SharedPreferences.setMockInitialValues({
@@ -268,12 +310,12 @@ void main() {
         'api_key_dialog_never_show_again': true,
       });
 
-      await tester.pumpWidget(
-        bannerApp(),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner persists within 3-day window', (
@@ -287,12 +329,12 @@ void main() {
         'api_key_dialog_never_show_again': true,
       });
 
-      await tester.pumpWidget(
-        bannerApp(),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner auto-dismisses after 3 days', (
@@ -306,9 +348,7 @@ void main() {
         'api_key_dialog_never_show_again': true,
       });
 
-      await tester.pumpWidget(
-        bannerApp(),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsNothing);
@@ -327,9 +367,7 @@ void main() {
         'api_key_dialog_never_show_again': true,
       });
 
-      await tester.pumpWidget(
-        bannerApp(),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
@@ -342,6 +380,13 @@ void main() {
       // Timestamp key should be cleaned up
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('changelog_banner_shown_at'), isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpWidget(bannerApp());
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.new_releases), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner tap navigates to ChangelogScreen', (
@@ -351,9 +396,7 @@ void main() {
         'api_key_dialog_never_show_again': true,
       });
 
-      await tester.pumpWidget(
-        bannerApp(),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
@@ -362,6 +405,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ChangelogScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
   });
 }

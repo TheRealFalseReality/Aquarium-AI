@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/navigation_preferences_provider.dart';
-import '../providers/tank_provider.dart';
+import '../screens/changelog_screen.dart';
 import '../services/analytics_service.dart';
 
 class NavigationShellScope extends InheritedWidget {
@@ -13,7 +15,6 @@ class NavigationShellScope extends InheritedWidget {
     required this.rootIsActive,
     required this.handleBack,
     required this.rootNavigatorKey,
-    this.bottomClearance = 0,
     required super.child,
     super.key,
   });
@@ -22,7 +23,6 @@ class NavigationShellScope extends InheritedWidget {
   final bool rootIsActive;
   final VoidCallback handleBack;
   final GlobalKey<NavigatorState> rootNavigatorKey;
-  final double bottomClearance;
 
   static NavigationShellScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NavigationShellScope>();
@@ -30,7 +30,6 @@ class NavigationShellScope extends InheritedWidget {
   @override
   bool updateShouldNotify(NavigationShellScope oldWidget) =>
       customize != oldWidget.customize ||
-      bottomClearance != oldWidget.bottomClearance ||
       rootIsActive != oldWidget.rootIsActive;
 }
 
@@ -143,6 +142,10 @@ class _AdaptiveNavigationShellState
   bool _startupPending = true;
   bool _startupScheduled = false;
   bool _wasOnboarding = false;
+  String? _releaseVersion;
+  static const _releaseVersionKey = 'changelog_shown_version';
+  static const _releaseShownAtKey = 'changelog_banner_shown_at';
+  static const _releaseLifetime = Duration(days: 3);
   final Set<AppDestination> _visited = {AppDestination.home};
   final Map<AppDestination, GlobalKey<NavigatorState>> _navigatorKeys = {};
   final Map<AppDestination, HeroController> _heroControllers = {};
@@ -158,6 +161,67 @@ class _AdaptiveNavigationShellState
         _updateModal(AppDestination.home, active);
     widget.rootObserver.onPageChanged = (route) =>
         _updatePage(AppDestination.home, route);
+    _loadReleaseBanner();
+  }
+
+  Future<void> _loadReleaseBanner() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final prefs = await SharedPreferences.getInstance();
+      final previous = prefs.getString(_releaseVersionKey);
+      if (previous != info.version) {
+        if (!await prefs.setInt(
+              _releaseShownAtKey,
+              DateTime.now().millisecondsSinceEpoch,
+            ) ||
+            !await prefs.setString(_releaseVersionKey, info.version)) {
+          throw StateError('Storage rejected release banner state');
+        }
+      } else {
+        final shown = prefs.getInt(_releaseShownAtKey);
+        if (shown == null) return;
+        if (DateTime.now().difference(
+              DateTime.fromMillisecondsSinceEpoch(shown),
+            ) >=
+            _releaseLifetime) {
+          if (!await prefs.remove(_releaseShownAtKey)) {
+            throw StateError('Storage rejected release banner expiry');
+          }
+          return;
+        }
+      }
+      if (mounted) setState(() => _releaseVersion = info.version);
+    } catch (error) {
+      debugPrint('Could not load release banner: $error');
+    }
+  }
+
+  Future<void> _dismissReleaseBanner({bool open = false}) async {
+    final navigator = _selected == AppDestination.home
+        ? widget.rootNavigatorKey.currentState
+        : _navigatorKeys[_selected]?.currentState;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.remove(_releaseShownAtKey)) {
+        throw StateError('Storage rejected release banner dismissal');
+      }
+      if (!mounted) return;
+      setState(() => _releaseVersion = null);
+      if (open && navigator != null && navigator.mounted) {
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const ChangelogScreen()),
+        );
+      }
+    } catch (error) {
+      debugPrint('Could not dismiss release banner: $error');
+      if (navigator?.context case final context? when context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.navigationSaveError),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -221,24 +285,36 @@ class _AdaptiveNavigationShellState
     AppDestination.compatibility => '/compat-ai',
     AppDestination.stocking => '/stocking',
     AppDestination.history => '/analysis-history',
+    AppDestination.tankVolume => '/tank-volume',
+    AppDestination.substrate => '/substrate',
+    AppDestination.dosingCalculator => '/dosing-calculator',
+    AppDestination.compatibilityBrowser => '/compat-browser',
+    AppDestination.photoAnalyzer => '/photo-analyzer',
   };
 
-  String _label(AppLocalizations l10n, AppDestination destination) =>
-      switch (destination) {
-        AppDestination.home => l10n.navigationHome,
-        AppDestination.tools => l10n.navigationTools,
-        AppDestination.ai => l10n.aiChatbot,
-        AppDestination.tanks => l10n.myTanks,
-        AppDestination.community => l10n.communityTitle,
-        AppDestination.profile => l10n.profileTitle,
-        AppDestination.settings => l10n.settings,
-        AppDestination.information => l10n.information,
-        AppDestination.notifications => l10n.allNotifications,
-        AppDestination.calculators => l10n.aquariumCalculators,
-        AppDestination.compatibility => l10n.aiCompatibilityTool,
-        AppDestination.stocking => l10n.aiStockingAssistant,
-        AppDestination.history => l10n.analysisHistory,
-      };
+  static String destinationLabel(
+    AppLocalizations l10n,
+    AppDestination destination,
+  ) => switch (destination) {
+    AppDestination.home => l10n.navigationHome,
+    AppDestination.tools => l10n.navigationTools,
+    AppDestination.ai => l10n.aiChatbot,
+    AppDestination.tanks => l10n.myTanks,
+    AppDestination.community => l10n.communityTitle,
+    AppDestination.profile => l10n.profileTitle,
+    AppDestination.settings => l10n.settings,
+    AppDestination.information => l10n.information,
+    AppDestination.notifications => l10n.allNotifications,
+    AppDestination.calculators => l10n.aquariumCalculators,
+    AppDestination.compatibility => l10n.aiCompatibilityTool,
+    AppDestination.stocking => l10n.aiStockingAssistant,
+    AppDestination.history => l10n.analysisHistory,
+    AppDestination.tankVolume => l10n.tankVolumeCalculator,
+    AppDestination.substrate => l10n.substrateCalculator,
+    AppDestination.dosingCalculator => l10n.dosingCalculator,
+    AppDestination.compatibilityBrowser => l10n.fishCompatBrowser,
+    AppDestination.photoAnalyzer => l10n.photoAnalyzer,
+  };
 
   IconData _icon(AppDestination destination) => switch (destination) {
     AppDestination.home => Icons.home_outlined,
@@ -254,13 +330,19 @@ class _AdaptiveNavigationShellState
     AppDestination.compatibility => Icons.favorite_border,
     AppDestination.stocking => Icons.water_drop_outlined,
     AppDestination.history => Icons.history,
+    AppDestination.tankVolume => Icons.view_in_ar,
+    AppDestination.substrate => Icons.grass_outlined,
+    AppDestination.dosingCalculator => Icons.calculate_outlined,
+    AppDestination.compatibilityBrowser => Icons.grid_view,
+    AppDestination.photoAnalyzer => Icons.camera_alt_outlined,
   };
 
   bool _requiresAi(AppDestination destination) =>
       destination == AppDestination.ai ||
       destination == AppDestination.compatibility ||
       destination == AppDestination.stocking ||
-      destination == AppDestination.history;
+      destination == AppDestination.history ||
+      destination == AppDestination.photoAnalyzer;
 
   void _logCustomization(String value) {
     AnalyticsService.logSettingsChange(
@@ -339,7 +421,7 @@ class _AdaptiveNavigationShellState
                         DropdownMenuItem(
                           value: destination,
                           child: Text(
-                            _label(l10n, destination),
+                            destinationLabel(l10n, destination),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -455,12 +537,9 @@ class _AdaptiveNavigationShellState
     final l10n = AppLocalizations.of(context)!;
     final preferences = ref.watch(navigationPreferencesProvider);
     final settings = ref.watch(appSettingsProvider);
-    final tanks = ref.watch(tankProvider);
-    final loading =
-        preferences.isLoading || settings.isLoading || tanks.isLoading;
+    final loading = preferences.isLoading || settings.isLoading;
     final destinations =
-        preferences.customDestinations ??
-        defaultDestinations(hasTanks: tanks.tanks.isNotEmpty);
+        preferences.customDestinations ?? defaultDestinations();
     if (_startupPending && !_startupScheduled && !loading) {
       _startupScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -471,7 +550,7 @@ class _AdaptiveNavigationShellState
             _activePages[AppDestination.home] != '/') {
           return;
         }
-        final destination = destinations[2];
+        final destination = preferences.startupDestination;
         setState(() {
           _startupPending = false;
           _selected = _requiresAi(destination) && !settings.enableAI
@@ -506,15 +585,19 @@ class _AdaptiveNavigationShellState
         final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
         final showNavigation = !loading && !_navigationHidden;
         final showBottomBar = !wide && !keyboardOpen && showNavigation;
-        final bottomClearance = showBottomBar
+        final showRelease =
+            showNavigation && !keyboardOpen && _releaseVersion != null;
+        final barClearance = showBottomBar
             ? 120.0 + MediaQuery.paddingOf(context).bottom
+            : showRelease
+            ? 12.0 + MediaQuery.paddingOf(context).bottom
             : 0.0;
+        final bottomClearance = barClearance + (showRelease ? 72 : 0);
         return NavigationShellScope(
           customize: () => _customize(destinations),
           rootIsActive: _selected == AppDestination.home,
           handleBack: _handleBack,
           rootNavigatorKey: widget.rootNavigatorKey,
-          bottomClearance: bottomClearance,
           child: Stack(
             children: [
               Column(
@@ -548,7 +631,7 @@ class _AdaptiveNavigationShellState
                                     label: SizedBox(
                                       width: 96,
                                       child: Text(
-                                        _label(l10n, item),
+                                        destinationLabel(l10n, item),
                                         textAlign: TextAlign.center,
                                       ),
                                     ),
@@ -556,12 +639,79 @@ class _AdaptiveNavigationShellState
                               ],
                             ),
                           ),
-                        Expanded(child: body),
+                        Expanded(
+                          child: ColoredBox(
+                            color: colors.surface,
+                            child: Padding(
+                              padding: EdgeInsets.only(bottom: bottomClearance),
+                              child: body,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
+              if (showRelease)
+                Positioned(
+                  bottom: barClearance,
+                  left: 12,
+                  right: 12,
+                  height: 64,
+                  child: coveredNavigation(
+                    Material(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                      clipBehavior: Clip.antiAlias,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              key: const Key('changelog_banner_tap_area'),
+                              onTap: () => _dismissReleaseBanner(open: true),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.new_releases,
+                                      color: colors.primary,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        '${l10n.changelog} · v$_releaseVersion',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const Icon(Icons.chevron_right),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Semantics(
+                            label: l10n.close,
+                            button: true,
+                            child: InkWell(
+                              key: const Key('changelog_banner_dismiss'),
+                              onTap: _dismissReleaseBanner,
+                              child: const SizedBox(
+                                width: 48,
+                                height: 64,
+                                child: Icon(Icons.close),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               if (showBottomBar)
                 Positioned(
                   bottom: 12 + MediaQuery.paddingOf(context).bottom,
@@ -639,7 +789,7 @@ class _AdaptiveNavigationShellState
                                             child: FittedBox(
                                               fit: BoxFit.scaleDown,
                                               child: Text(
-                                                _label(
+                                                destinationLabel(
                                                   l10n,
                                                   destinations[position],
                                                 ),
@@ -666,6 +816,66 @@ class _AdaptiveNavigationShellState
           ),
         );
       },
+    );
+  }
+}
+
+class StartupDestinationSetting extends ConsumerWidget {
+  const StartupDestinationSetting({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final preferences = ref.watch(navigationPreferencesProvider);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: DropdownButtonFormField<AppDestination>(
+          key: ValueKey(preferences.startupDestination),
+          initialValue: preferences.startupDestination,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l10n.startupDestination,
+            helperText: l10n.startupDestinationHint,
+            helperMaxLines: 3,
+          ),
+          items: [
+            for (final destination in AppDestination.values)
+              DropdownMenuItem(
+                value: destination,
+                child: Text(
+                  _AdaptiveNavigationShellState.destinationLabel(
+                    l10n,
+                    destination,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: preferences.isLoading
+              ? null
+              : (destination) async {
+                  if (destination == null) return;
+                  final success = await ref
+                      .read(navigationPreferencesProvider.notifier)
+                      .setStartupDestination(destination);
+                  if (!context.mounted) return;
+                  if (!success) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.navigationSaveError)),
+                    );
+                    return;
+                  }
+                  AnalyticsService.logSettingsChange(
+                    settingName: 'startup_destination',
+                    newValue: destination.name,
+                    oldValue: preferences.startupDestination.name,
+                  ).catchError((Object error, StackTrace stack) {
+                    debugPrint('Could not log startup destination: $error');
+                  });
+                },
+        ),
+      ),
     );
   }
 }

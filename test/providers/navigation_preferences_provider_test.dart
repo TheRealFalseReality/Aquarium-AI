@@ -15,6 +15,12 @@ const selection = [
 
 class FailingPreferences implements SharedPreferences {
   @override
+  String? getString(String key) => null;
+
+  @override
+  Future<bool> setString(String key, String value) async => false;
+
+  @override
   List<String>? getStringList(String key) =>
       selection.map((destination) => destination.name).toList();
 
@@ -36,24 +42,44 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('defaults swap Home and Tanks based on saved tanks', () {
-    final defaults = defaultDestinations(hasTanks: true);
+  test('defaults place Tanks first and Home in the center', () {
+    final defaults = defaultDestinations();
     expect(defaults, [
-      AppDestination.home,
-      AppDestination.tools,
       AppDestination.tanks,
+      AppDestination.tools,
+      AppDestination.home,
       AppDestination.community,
       AppDestination.settings,
     ]);
     expect(defaults.toSet(), hasLength(5));
-    expect(defaultDestinations(hasTanks: false), [
-      AppDestination.tanks,
-      AppDestination.tools,
-      AppDestination.home,
-      AppDestination.community,
-      AppDestination.settings,
-    ]);
   });
+
+  test(
+    'startup choice persists independently of navigation customization',
+    () async {
+      final first = ProviderContainer();
+      final notifier = first.read(navigationPreferencesProvider.notifier);
+      await notifier.initialized;
+      expect(
+        first.read(navigationPreferencesProvider).startupDestination,
+        AppDestination.home,
+      );
+      expect(
+        await notifier.setStartupDestination(AppDestination.substrate),
+        isTrue,
+      );
+      expect(await notifier.save(selection), isTrue);
+      expect(await notifier.reset(), isTrue);
+      first.dispose();
+      final second = ProviderContainer();
+      await second.read(navigationPreferencesProvider.notifier).initialized;
+      expect(
+        second.read(navigationPreferencesProvider).startupDestination,
+        AppDestination.substrate,
+      );
+      second.dispose();
+    },
+  );
 
   test(
     'saves stable IDs, reloads them, and keeps custom selection fixed',
@@ -196,15 +222,17 @@ void main() {
       );
       await notifier.initialized;
       expect(notifier.debugState.customDestinations, selection);
-      expect(
-        await notifier.save(defaultDestinations(hasTanks: false)),
-        isFalse,
-      );
+      expect(await notifier.save(defaultDestinations()), isFalse);
       expect(notifier.debugState.customDestinations, selection);
       expect(notifier.debugState.error, isNotNull);
       expect(await notifier.reset(), isFalse);
       expect(notifier.debugState.customDestinations, selection);
       expect(notifier.debugState.error, contains('remove failed'));
+      expect(
+        await notifier.setStartupDestination(AppDestination.tanks),
+        isFalse,
+      );
+      expect(notifier.debugState.startupDestination, AppDestination.home);
       notifier.dispose();
     },
   );

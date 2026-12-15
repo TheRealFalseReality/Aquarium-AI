@@ -15,13 +15,19 @@ enum AppDestination {
   compatibility,
   stocking,
   history,
+  tankVolume,
+  substrate,
+  dosingCalculator,
+  compatibilityBrowser,
+  photoAnalyzer,
 }
 
 const String navigationDestinationsKey = 'navigation_destinations';
-List<AppDestination> defaultDestinations({required bool hasTanks}) => [
-  hasTanks ? AppDestination.home : AppDestination.tanks,
+const String startupDestinationKey = 'startup_destination';
+List<AppDestination> defaultDestinations() => [
+  AppDestination.tanks,
   AppDestination.tools,
-  hasTanks ? AppDestination.tanks : AppDestination.home,
+  AppDestination.home,
   AppDestination.community,
   AppDestination.settings,
 ];
@@ -29,6 +35,7 @@ List<AppDestination> defaultDestinations({required bool hasTanks}) => [
 class NavigationPreferencesState {
   NavigationPreferencesState({
     this.isLoading = true,
+    this.startupDestination = AppDestination.home,
     List<AppDestination>? customDestinations,
     this.error,
   }) : customDestinations = customDestinations == null
@@ -36,6 +43,7 @@ class NavigationPreferencesState {
            : List.unmodifiable(customDestinations);
 
   final bool isLoading;
+  final AppDestination startupDestination;
   final List<AppDestination>? customDestinations;
   final String? error;
 }
@@ -61,6 +69,15 @@ class NavigationPreferencesNotifier
     try {
       final prefs = await _preferencesLoader();
       final ids = prefs.getStringList(navigationDestinationsKey);
+      final startupId = prefs.getString(startupDestinationKey);
+      final startup = startupId == null
+          ? AppDestination.home
+          : AppDestination.values.firstWhere(
+              (destination) => destination.name == startupId,
+              orElse: () => throw FormatException(
+                'Unknown startup destination: $startupId',
+              ),
+            );
       List<AppDestination>? destinations;
       if (ids != null) {
         final byName = {
@@ -81,6 +98,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: destinations,
+          startupDestination: startup,
         );
       }
     } catch (error) {
@@ -106,6 +124,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: state.customDestinations,
+          startupDestination: state.startupDestination,
           error: 'Select exactly five unique destinations',
         );
         return false;
@@ -115,6 +134,40 @@ class NavigationPreferencesNotifier
   }
 
   Future<bool> reset() => _enqueue(() => _write(null));
+
+  Future<bool> setStartupDestination(AppDestination destination) =>
+      _enqueue(() async {
+        SharedPreferences? prefs;
+        try {
+          prefs = await _preferencesLoader();
+          if (!await prefs.setString(startupDestinationKey, destination.name)) {
+            throw StateError('Storage rejected the change');
+          }
+          if (mounted) {
+            state = NavigationPreferencesState(
+              isLoading: false,
+              customDestinations: state.customDestinations,
+              startupDestination: destination,
+            );
+          }
+          return true;
+        } catch (error) {
+          try {
+            await prefs?.reload();
+          } catch (_) {
+            // Preserve the original storage error.
+          }
+          if (mounted) {
+            state = NavigationPreferencesState(
+              isLoading: false,
+              customDestinations: state.customDestinations,
+              startupDestination: state.startupDestination,
+              error: 'Could not save startup destination: $error',
+            );
+          }
+          return false;
+        }
+      });
 
   Future<bool> _write(List<AppDestination>? selection) async {
     SharedPreferences? prefs;
@@ -131,6 +184,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: selection,
+          startupDestination: state.startupDestination,
         );
       }
       return true;
@@ -145,6 +199,7 @@ class NavigationPreferencesNotifier
         state = NavigationPreferencesState(
           isLoading: false,
           customDestinations: state.customDestinations,
+          startupDestination: state.startupDestination,
           error: 'Could not save navigation preferences: $error',
         );
       }

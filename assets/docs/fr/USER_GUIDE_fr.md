@@ -29,22 +29,23 @@ comment en tirer le meilleur parti.
 ## Navigation
 
 La barre inférieure flottante sur téléphone et le rail sur grand écran proposent
-cinq accès. Sans bac, Mes bacs est en premier et Accueil au centre ; avec des
-bacs, leurs positions sont inversées. L'application ouvre la destination centrale
-au démarrage et met en valeur l'accès sélectionné. Les bacs enregistrés
+cinq accès. Mes bacs est toujours en premier et Accueil au centre. L'application
+ouvre Accueil par défaut et met en valeur l'accès sélectionné. Les bacs enregistrés
 apparaissent aussi sous l'accueil et les rappels. Ouvrez votre profil avec l'icône de compte dans
 Communauté.
 
 Ouvrez le menu à trois points et choisissez **Apparence**, puis **Personnaliser
 la navigation inférieure** dans **Personnalisation de la disposition** pour
-modifier chaque position. La position 3 détermine l'écran initial. Choisir une destination
+modifier chaque position. Choisir une destination
 déjà utilisée échange les positions. **Rétablir les valeurs par défaut** restaure
-la disposition adaptée aux bacs. Les personnalisations existantes sont conservées.
+la disposition par défaut. Les personnalisations existantes sont conservées.
 Le menu donne toujours accès aux **Paramètres**
 et aux **Outils & Ressources**, même sans ces raccourcis dans la navigation.
 
-Ouvrez le chat depuis Accueil ou Outils lorsque l'IA est activée. La carte des
-nouveautés apparaît sur l'accueil lorsqu'une nouvelle version est disponible.
+Dans **Paramètres → Écran de démarrage**, choisissez la page ou l'outil à ouvrir
+au démarrage, indépendamment de la navigation. Si l'IA est désactivée, l'accueil
+s'ouvre. Le chat reste accessible depuis Accueil ou Outils. Les nouveautés
+apparaissent au-dessus de la navigation.
 
 Outils & Ressources regroupe les autres outils et guides. Les personnalisations
 Founder de l'ancienne barre latérale continuent de régler l'ordre et la

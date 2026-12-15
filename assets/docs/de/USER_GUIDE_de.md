@@ -29,23 +29,23 @@ wie Sie es optimal nutzen können.
 ## Navigation
 
 Die schwebende untere Leiste auf Smartphones und die seitliche Leiste auf
-breiten Bildschirmen bieten fünf Ziele. Ohne Aquarien steht Meine Aquarien an
-erster Stelle und Start in der Mitte; mit Aquarien tauschen sie die Plätze.
-Beim Start öffnet sich das mittlere Ziel. Das ausgewählte Ziel wird
+breiten Bildschirmen bieten fünf Ziele. Meine Aquarien steht immer an erster
+Stelle und Start in der Mitte. Standardmäßig öffnet sich Start. Das ausgewählte Ziel wird
 hervorgehoben. Gespeicherte Aquarien stehen auf Start unter Begrüßung und
 Erinnerungen.
 Dein Profil erreichst du über das Kontosymbol in Community.
 
 Öffne das Drei-Punkte-Menü und wähle **Darstellung**, dann unter **Layout-Anpassung**
-die Option **Untere Navigation anpassen**. Position 3 bestimmt die
-Startseite. Ein bereits gewähltes Ziel tauscht die Positionen. **Standard
-wiederherstellen** stellt das aquariumabhängige Layout wieder her. Bereits
+die Option **Untere Navigation anpassen**. Ein bereits gewähltes Ziel tauscht
+die Positionen. **Standard wiederherstellen** stellt das Standardlayout wieder her. Bereits
 angepasste Positionen bleiben erhalten.
 Das Menü bietet immer **Einstellungen** und **Tools & Ressourcen**, auch wenn
 sie nicht in der Navigationsleiste stehen.
 
-Öffne den KI-Chat über Start oder Tools, wenn KI aktiviert ist. Die Karte mit
-Neuerungen erscheint bei einer neuen Version auf Start.
+Unter **Einstellungen → Startbildschirm** wählst du unabhängig von der Navigation
+eine Seite oder ein Tool für den App-Start. Bei deaktivierter KI öffnet sich
+stattdessen Start. Der KI-Chat ist über Start oder Tools erreichbar. Hinweise
+zu neuen Versionen erscheinen oberhalb der Navigation.
 
 Tools & Ressourcen enthält weitere Werkzeuge und Anleitungen. Bisherige
 Founder-Anpassungen der Seitenleiste bestimmen dort weiterhin Reihenfolge und

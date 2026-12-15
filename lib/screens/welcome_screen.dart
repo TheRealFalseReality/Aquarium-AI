@@ -165,9 +165,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       'aquapi_promotion_dialog_timestamp';
   static const int _aquapiPromotionDialogCooldownHours =
       72; // Show again after 72 hours have elapsed
-  static const String _changelogShownVersionKey = 'changelog_shown_version';
-  static const String _changelogBannerShownAtKey = 'changelog_banner_shown_at';
-  static const int _changelogBannerAutoDismissDays = 3;
   static const String _hiddenFeaturesKey = 'hiddenWelcomeFeatures';
   static const String _showCommunityCardKey = 'welcomeShowCommunityCard';
 
@@ -189,9 +186,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   static const int _millisecondsPerDay = 86400000;
   static const String _userGuideAssetPath = 'assets/docs/en/USER_GUIDE_en.md';
   static const String _hideWelcomeHeaderKey = 'hideWelcomeHeader';
-
-  bool _showChangelogBanner = false;
-  String _changelogBannerVersion = '';
 
   // Version info for footer
   String _version = '';
@@ -244,8 +238,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       // Check if we should show the AquaPi promotion dialog
       // (after onboarding completion or on normal cooldown schedule)
       _checkShowAquaPiPromotionDialog();
-      // Check if we should show the changelog dialog (once per version)
-      _checkShowChangelogDialog();
       // Check if an app update is available and show a dismissible popup.
       _checkShowAppUpdateDialog();
       // Check if there is a new server-side message to show.
@@ -719,54 +711,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     }
   }
 
-  Future<void> _checkShowChangelogDialog() async {
-    try {
-      final info = await PackageInfo.fromPlatform();
-      final currentVersion = info.version;
-      final prefs = await SharedPreferences.getInstance();
-      final lastShownVersion = prefs.getString(_changelogShownVersionKey);
-      debugPrint(
-        'Changelog banner check: current=$currentVersion, lastShown=$lastShownVersion',
-      );
-
-      if (lastShownVersion == currentVersion) {
-        // Same version – show banner only if still within the 3-day auto-dismiss window
-        final shownAt = prefs.getInt(_changelogBannerShownAtKey);
-        if (shownAt == null) return; // Already dismissed by user
-        final daysSinceShown =
-            (DateTime.now().millisecondsSinceEpoch - shownAt) /
-            (1000 * 60 * 60 * 24);
-        if (daysSinceShown >= _changelogBannerAutoDismissDays) {
-          // Auto-dismiss: clean up the timestamp and don't show
-          await prefs.remove(_changelogBannerShownAtKey);
-          return;
-        }
-        if (mounted) {
-          setState(() {
-            _showChangelogBanner = true;
-            _changelogBannerVersion = currentVersion;
-          });
-        }
-        return;
-      }
-
-      // New version detected – save version + timestamp and show the banner
-      await prefs.setString(_changelogShownVersionKey, currentVersion);
-      await prefs.setInt(
-        _changelogBannerShownAtKey,
-        DateTime.now().millisecondsSinceEpoch,
-      );
-      if (mounted) {
-        setState(() {
-          _showChangelogBanner = true;
-          _changelogBannerVersion = currentVersion;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error checking changelog banner: $e');
-    }
-  }
-
   Future<void> _loadVersion() async {
     try {
       final info = await PackageInfo.fromPlatform();
@@ -911,85 +855,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         debugPrint('Error refreshing server message config: $e');
       }
     }
-  }
-
-  Future<void> _dismissChangelogBanner() async {
-    setState(() => _showChangelogBanner = false);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_changelogBannerShownAtKey);
-    } catch (e) {
-      debugPrint('Error dismissing changelog banner: $e');
-    }
-  }
-
-  Widget _buildChangelogBanner(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    return _ChangelogBannerSlide(
-      child: Material(
-        color: cs.primaryContainer,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: Row(
-          children: [
-            // Tappable area – opens ChangelogScreen
-            Expanded(
-              child: InkWell(
-                key: const Key('changelog_banner_tap_area'),
-                onTap: () async {
-                  final ctx = context;
-                  await _dismissChangelogBanner();
-                  if (!ctx.mounted) return;
-                  Navigator.push(
-                    ctx,
-                    MaterialPageRoute(builder: (c) => const ChangelogScreen()),
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 14,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.new_releases, color: cs.primary, size: 26),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          '${l10n.changelog} · v$_changelogBannerVersion',
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(
-                                color: cs.onPrimaryContainer,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        color: cs.onPrimaryContainer.withOpacity(0.7),
-                        size: 16,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Dismiss button – only closes the banner
-            IconButton(
-              key: const Key('changelog_banner_dismiss'),
-              icon: Icon(
-                Icons.close,
-                color: cs.onPrimaryContainer.withOpacity(0.7),
-                size: 22,
-              ),
-              onPressed: _dismissChangelogBanner,
-              tooltip: l10n.close,
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Future<void> _launchURL(String url) async {
@@ -1213,35 +1078,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                       ),
                       const SizedBox(height: 32),
 
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 350),
-                        curve: Curves.easeOut,
-                        child: _showChangelogBanner
-                            ? Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: _buildChangelogBanner(context),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                      if (appSettings.enableAI) ...[
-                        Card(
-                          elevation: 0,
-                          color: Theme.of(context).colorScheme.primaryContainer,
-                          child: ListTile(
-                            leading: const SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: Icon(Icons.auto_awesome_outlined),
-                            ),
-                            title: Text(l10n.aiChatbot),
-                            subtitle: Text(l10n.aiChatbotDrawerDescription),
-                            trailing: const Icon(Icons.arrow_forward),
-                            onTap: () => Navigator.pushNamed(context, '/chatbot'),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-
                       if (tankState.isLoading)
                         const Center(child: CircularProgressIndicator())
                       else if (tankState.error != null &&
@@ -1287,6 +1123,25 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           fishData,
                         ),
                         const SizedBox(height: 24),
+                      ],
+                      if (appSettings.enableAI) ...[
+                        Card(
+                          elevation: 0,
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          child: ListTile(
+                            leading: const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(Icons.auto_awesome_outlined),
+                            ),
+                            title: Text(l10n.aiChatbot),
+                            subtitle: Text(l10n.aiChatbotDrawerDescription),
+                            trailing: const Icon(Icons.arrow_forward),
+                            onTap: () =>
+                                Navigator.pushNamed(context, '/chatbot'),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                       ],
 
                       // Visible Cards filter + grid layout toggle (moved up)
@@ -3300,38 +3155,6 @@ class AnimatedFeatureCardState extends State<AnimatedFeatureCard> {
         transform: Matrix4.translationValues(0, _isAnimated ? 0 : 20, 0),
         child: widget.child,
       ),
-    );
-  }
-}
-
-/// Wraps a changelog banner child and slides it up from below when first built.
-class _ChangelogBannerSlide extends StatefulWidget {
-  final Widget child;
-
-  const _ChangelogBannerSlide({required this.child});
-
-  @override
-  State<_ChangelogBannerSlide> createState() => _ChangelogBannerSlideState();
-}
-
-class _ChangelogBannerSlideState extends State<_ChangelogBannerSlide> {
-  bool _visible = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _visible = true);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSlide(
-      offset: _visible ? Offset.zero : const Offset(0, 1),
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutCubic,
-      child: widget.child,
     );
   }
 }

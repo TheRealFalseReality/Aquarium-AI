@@ -29,22 +29,23 @@ y cómo sacarles el máximo partido.
 ## Navegación
 
 La barra inferior flotante en teléfonos y la barra lateral en pantallas anchas
-ofrecen cinco accesos. Sin acuarios, Mis acuarios es el primero e Inicio está
-en el centro; con acuarios intercambian sus posiciones. Al iniciar se abre el
-destino central y se destaca el acceso seleccionado. Los acuarios guardados
+ofrecen cinco accesos. Mis acuarios siempre es el primero e Inicio está
+en el centro. Por defecto se abre Inicio y se destaca el acceso seleccionado. Los acuarios guardados
 aparecen en Inicio debajo de la bienvenida y los recordatorios. Abre tu perfil
 desde el icono de cuenta en Comunidad.
 
 Abre el menú de tres puntos y elige **Apariencia**, después **Personalizar
 navegación inferior** en **Personalización del diseño**, para cambiar cualquier
-posición. La posición 3 determina la pantalla inicial. Al elegir un destino ya
+posición. Al elegir un destino ya
 usado, se intercambian las posiciones. **Restablecer valores predeterminados**
-restaura el diseño adaptable a los acuarios. Las personalizaciones existentes se conservan.
+restaura el diseño predeterminado. Las personalizaciones existentes se conservan.
 El menú siempre ofrece **Configuración** y **Herramientas y Recursos**,
 aunque no estén en la barra de navegación.
 
-Abre el chat desde Inicio o Herramientas cuando la IA esté activada. La tarjeta
-de novedades aparece en Inicio cuando hay una nueva versión.
+En **Configuración → Pantalla de inicio** elige la página o herramienta que se
+abre al iniciar, independientemente de la navegación. Si la IA está desactivada,
+se abre Inicio. Abre el chat desde Inicio o Herramientas cuando la IA esté activada.
+El aviso de novedades aparece encima de la navegación.
 
 Herramientas y Recursos contiene las demás herramientas y guías. Las
 personalizaciones Founder de la antigua barra lateral siguen controlando el
