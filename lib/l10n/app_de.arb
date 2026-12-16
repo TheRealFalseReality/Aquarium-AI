@@ -2006,11 +2006,11 @@
   "@customizeWelcomeCardsDesc": {
     "description": "Description for welcome card customization"
   },
-  "customizeSidebar": "Seitenleiste anpassen",
+  "customizeSidebar": "Werkzeuge und Ressourcen anpassen",
   "@customizeSidebar": {
     "description": "Title for sidebar menu customization"
   },
-  "customizeSidebarDesc": "Seitenleisten-Menüeinträge neu anordnen und ein-/ausblenden",
+  "customizeSidebarDesc": "Einträge unter Werkzeuge und Ressourcen anordnen und ein- oder ausblenden",
   "@customizeSidebarDesc": {
     "description": "Description for sidebar customization"
   },
@@ -2046,7 +2046,7 @@
   "@unlockAllFeatures": {
     "description": "CTA button label to purchase founder status"
   },
-  "sidebarMenuItems": "Seitenleisten-Menüeinträge",
+  "sidebarMenuItems": "Werkzeuge und Ressourcen",
   "@sidebarMenuItems": {
     "description": "Title for sidebar menu items configuration"
   },
@@ -2340,5 +2340,16 @@
   "haSourceEntity": "Quellentität",
   "haCustomNameHint": "Benutzerdefinierter Name (leer lassen für Standard)",
   "haDecimalPoints": "Anzuzeigende Dezimalstellen",
-  "haDone": "Fertig"
+  "haDone": "Fertig",
+  "navigationHome": "Start",
+  "navigationTools": "Tools",
+  "startupDestination": "Startbildschirm",
+  "startupDestinationHint": "Wähle die Seite oder das Tool beim App-Start. Deaktivierte KI-Funktionen öffnen stattdessen Start.",
+  "navigationCustomize": "Untere Navigation anpassen",
+  "navigationCustomizeHint": "Wähle für jede Position ein Ziel. Bereits gewählte Ziele werden getauscht. Den Startbildschirm wählst du in den Einstellungen.",
+  "navigationResetDefault": "Standard wiederherstellen",
+  "navigationSaveError": "Navigationseinstellungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
+  "navigationLoadError": "Navigationseinstellungen konnten nicht geladen oder gespeichert werden. Überprüfe deine Einstellungen.",
+  "navigationAiDisabled": "Aktiviere KI in den Einstellungen, um diese Funktion zu nutzen.",
+  "navigationPosition": "Position {number}"
 }

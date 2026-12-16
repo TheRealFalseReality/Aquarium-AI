@@ -328,32 +328,33 @@ class _ApiKeyDialogState extends ConsumerState<ApiKeyDialog> {
             // AI enable/disable toggle
             Container(
               decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.secondaryContainer.withOpacity(0.3),
+                color: Theme.of(context).colorScheme.secondaryContainer
+                    .withOpacity(0.3),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
                 ),
               ),
-              child: SwitchListTile(
-                title: Text(
-                  'Enable AI Features',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+              child: Material(
+                color: Colors.transparent,
+                child: SwitchListTile(
+                  title: Text(
+                    'Enable AI Features',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: Text(
-                    'Toggle AI features to use only calculators and tank management tools.',
-                    style: Theme.of(context).textTheme.bodySmall,
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Text(
+                      'Toggle AI features to use only calculators and tank management tools.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ),
+                  value: appSettings.enableAI,
+                  onChanged: (value) {
+                    ref.read(appSettingsProvider.notifier).setEnableAI(value);
+                  },
                 ),
-                value: appSettings.enableAI,
-                onChanged: (value) {
-                  ref.read(appSettingsProvider.notifier).setEnableAI(value);
-                },
               ),
             ),
           ],

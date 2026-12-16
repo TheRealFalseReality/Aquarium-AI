@@ -40,6 +40,7 @@ import './screens/profile_screen.dart';
 import './screens/species_tags_screen.dart';
 import './screens/substrate_calculator.dart';
 import './screens/tank_management_screen.dart';
+import './screens/tools_hub_screen.dart';
 import './screens/tank_volume_calculator.dart';
 import './screens/welcome_screen.dart';
 import './services/analytics_service.dart';
@@ -49,11 +50,13 @@ import './services/device_id_service.dart';
 import './services/notification_service.dart';
 import './services/remote_config_service.dart';
 import './theme_provider.dart';
+import './widgets/adaptive_navigation_shell.dart';
 import './widgets/transitions.dart';
 import 'firebase_options.dart';
 
 /// Global navigator key for app-wide navigation from services like notifications
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final RootNavigationObserver _rootNavigationObserver = RootNavigationObserver();
 
 /// Global flag to track Firebase initialization status
 bool _firebaseInitialized = false;
@@ -409,16 +412,16 @@ class MyApp extends ConsumerWidget {
   List<NavigatorObserver> _getNavigatorObservers() {
     // Only add analytics observer if Firebase is initialized
     if (!_firebaseInitialized) {
-      return [];
+      return [_rootNavigationObserver];
     }
 
     try {
-      return [AnalyticsService.observer];
+      return [_rootNavigationObserver, AnalyticsService.observer];
     } catch (e) {
       if (kDebugMode) {
         print('Failed to initialize analytics observer: $e');
       }
-      return []; // Return empty list if analytics observer fails
+      return [_rootNavigationObserver];
     }
   }
 
@@ -603,7 +606,13 @@ class MyApp extends ConsumerWidget {
             // package:flutter/material.dart (e.g. flutter_markdown_plus,
             // fl_chart, flutter_colorpicker). Remove once they migrate.
             // ignore: deprecated_member_use
-            return MaterialUiCompatibilityBridge(child: child!);
+            return MaterialUiCompatibilityBridge(
+              child: AdaptiveNavigationShell(
+                rootNavigator: child!,
+                rootNavigatorKey: navigatorKey,
+                rootObserver: _rootNavigationObserver,
+              ),
+            );
           },
           // debugShowCheckedModeBanner: false,
           onGenerateRoute: (settings) {
@@ -619,6 +628,10 @@ class MyApp extends ConsumerWidget {
               case '/about':
                 page = const AboutScreen();
                 screenName = 'about_screen';
+                break;
+              case '/tools':
+                page = const ToolsHubScreen();
+                screenName = 'tools_hub';
                 break;
               case '/information':
                 page = const InformationScreen();
@@ -769,7 +782,10 @@ class MyApp extends ConsumerWidget {
               CrashlyticsService.setCurrentScreen(screenName);
             }
 
-            return FadeSlideRoute(page: page);
+            return FadeSlideRoute(
+              page: RootNavigationBackGuard(child: page),
+              settings: settings,
+            );
           },
         );
       },

@@ -23,6 +23,34 @@ Welcome to **Aquarium AI**! This guide explains every tool in the app and how to
 15. [Analysis History](#analysis-history)
 16. [Community](#community)
 17. [Settings & Appearance](#settings--appearance)
+18. [Navigation](#navigation)
+
+---
+
+## Navigation
+
+The floating bottom bar on phones and the rail on wider screens provide five
+default shortcuts. My Tanks is first and Home is in the center, regardless of
+how many tanks you have. Home opens at startup by default. The currently selected shortcut is highlighted. Saved tanks
+also appear on Home below the welcome and reminder sections. Open your profile
+using the account icon in Community.
+
+Open the three-dot menu in the app bar and choose **Appearance**, then
+**Layout Customization → Customize bottom navigation** to change any position.
+Choosing an existing
+destination swaps the two positions. Save your changes, or choose **Reset to
+default** to restore the default layout. Existing custom choices stay fixed.
+The same menu always provides **Settings** and **Tools & Resources**, even if
+you remove them from the navigation bar.
+
+In **Settings → Startup screen**, choose any listed page or tool to open at
+startup, independently of navigation positions. If its AI feature is disabled,
+Home opens instead. Open AI Chatbot from Home or Tools when AI is enabled.
+The What's New banner appears above navigation when a new release is available.
+
+Tools & Resources contains the app's other tools and guides. Existing Founder
+customizations for the former sidebar now control the order and visibility of
+the corresponding Tools & Resources entries.
 
 ---
 
@@ -50,7 +78,7 @@ You can switch the active AI provider at any time in **Settings → AI Provider*
 
 ## Tank Management
 
-**Route:** Main menu → *Tank Management*
+**Route:** Tools & Resources → *Tank Management*
 
 Tank Management is the central hub for tracking your aquariums.
 
@@ -120,7 +148,8 @@ Save your data securely to the cloud, linked to your account. Requires sign-in. 
 
 ## AI Compatibility Tool
 
-**Route:** Main menu → *AI Compatibility Tool*  
+**Route:** Tools & Resources → *AI Compatibility Tool*
+
 **Requires:** API key or free tier
 
 The Compatibility Tool lets you select species from a database of 69+ freshwater and marine species and generate a detailed AI report.
@@ -145,7 +174,8 @@ The report includes:
 
 ## AI Chatbot
 
-**Route:** Main menu → *AI Chatbot*  
+**Route:** Tools & Resources → *AI Chatbot*
+
 **Requires:** API key or free tier
 
 The Chatbot is a general-purpose aquarium assistant. Ask anything about fish care, water chemistry, disease identification, equipment, and more.
@@ -172,7 +202,7 @@ At the top of the chat screen you will find quick-launch chips for specialized A
 
 ## Photo Analyzer
 
-**Route:** AI Chatbot → *Photo Analyzer chip*, or Main menu → *Photo Analyzer*
+**Route:** AI Chatbot → *Photo Analyzer chip*, or Tools & Resources → *Photo Analyzer*
 
 **Requires:** API key or free tier (Gemini or OpenAI for best results)
 
@@ -247,7 +277,8 @@ Generate automation scripts for aquarium controllers (e.g. Apex, GHL, Hydros).
 
 ## AI Stocking Assistant
 
-**Route:** Main menu → *AI Stocking Assistant*  
+**Route:** Tools & Resources → *AI Stocking Assistant*
+
 **Requires:** API key or free tier
 
 Get personalized stocking recommendations for a new or existing tank.
@@ -266,7 +297,7 @@ The report lists suitable species with a brief care note for each, plus stocking
 
 ## Aquarium Calculators
 
-**Route:** Main menu → *Calculators*
+**Route:** Tools & Resources → *Calculators*
 
 A set of offline, instant calculators — no API key needed.
 
@@ -279,7 +310,7 @@ A set of offline, instant calculators — no API key needed.
 
 ### Tank Volume Calculator
 
-**Route:** Main menu → *Tank Volume Calculator*
+**Route:** Tools & Resources → *Tank Volume Calculator*
 
 Calculate the water volume of rectangular, cylinder, or hexagonal tanks using internal dimensions.
 
@@ -287,7 +318,7 @@ Calculate the water volume of rectangular, cylinder, or hexagonal tanks using in
 
 ## Substrate Calculator
 
-**Route:** Main menu → *Substrate Calculator*
+**Route:** Tools & Resources → *Substrate Calculator*
 
 Estimate how much substrate you need based on your tank footprint (length × width) and your preferred bed-depth profile.
 
@@ -385,7 +416,7 @@ Entries are grouped by product for easy tracking of recurring treatments.
 
 ## Analysis History
 
-**Route:** Main menu → *Analysis History*
+**Route:** Tools & Resources → *Analysis History*
 
 Every AI result (compatibility report, stocking recommendation, water parameter analysis, fish info, photo analysis) is automatically saved here.
 
@@ -397,7 +428,7 @@ Every AI result (compatibility report, stocking recommendation, water parameter 
 
 ## Community
 
-**Route:** Main menu → *Community*
+**Route:** Tools & Resources → *Community*
 
 Browse and share posts with other Aquarium AI users. Sign in (anonymously or with Google/Facebook) to post, comment, react, and edit or delete your own comments after posting.
 
@@ -420,7 +451,7 @@ When notifications are enabled on your device, Aquarium AI sends local push-styl
 
 ## Settings & Appearance
 
-**Route:** Main menu → *Settings*
+**Route:** Tools & Resources → *Settings*
 
 | Setting | Description |
 |---------|-------------|
@@ -456,7 +487,7 @@ When enabled, the app silently uploads a cloud backup each time it starts, provi
 
 ### Appearance
 
-**Route:** Main menu → *Appearance* (or Settings → Appearance)
+**Route:** Tools & Resources → *Appearance* (or Settings → Appearance)
 
 - Choose from **15 colour themes** including Material You (dynamic colour from your wallpaper)
 - Pick a custom seed colour with the colour picker

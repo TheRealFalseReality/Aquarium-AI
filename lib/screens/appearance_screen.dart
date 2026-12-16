@@ -12,6 +12,7 @@ import '../services/analytics_service.dart';
 import '../theme_colors.dart';
 import '../theme_provider.dart';
 import '../widgets/remove_ads_dialog.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 
 class AppearanceScreen extends ConsumerStatefulWidget {
   const AppearanceScreen({super.key});
@@ -41,21 +42,21 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
     return MainLayout(
       title: l10n.appearance,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Text(
             l10n.appearance,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.headlineLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             l10n.appearanceSubtitle,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: cs.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -223,6 +224,20 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
                     ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 12),
+
+                  if (NavigationShellScope.maybeOf(context) case final shell?) ...[
+                    ListTile(
+                      leading: const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(Icons.space_dashboard_outlined),
+                      ),
+                      title: Text(l10n.navigationCustomize),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: shell.customize,
+                    ),
+                    const Divider(height: 1),
+                  ],
 
                   // Customize Welcome Cards
                   Opacity(

@@ -22,6 +22,34 @@ y cómo sacarles el máximo partido.
 13. [Historial de análisis](#historial-de-análisis)
 14. [Comunidad](#comunidad)
 15. [Configuración y apariencia](#configuración-y-apariencia)
+16. [Navegación](#navegación)
+
+---
+
+## Navegación
+
+La barra inferior flotante en teléfonos y la barra lateral en pantallas anchas
+ofrecen cinco accesos. Mis acuarios siempre es el primero e Inicio está
+en el centro. Por defecto se abre Inicio y se destaca el acceso seleccionado. Los acuarios guardados
+aparecen en Inicio debajo de la bienvenida y los recordatorios. Abre tu perfil
+desde el icono de cuenta en Comunidad.
+
+Abre el menú de tres puntos y elige **Apariencia**, después **Personalizar
+navegación inferior** en **Personalización del diseño**, para cambiar cualquier
+posición. Al elegir un destino ya
+usado, se intercambian las posiciones. **Restablecer valores predeterminados**
+restaura el diseño predeterminado. Las personalizaciones existentes se conservan.
+El menú siempre ofrece **Configuración** y **Herramientas y Recursos**,
+aunque no estén en la barra de navegación.
+
+En **Configuración → Pantalla de inicio** elige la página o herramienta que se
+abre al iniciar, independientemente de la navegación. Si la IA está desactivada,
+se abre Inicio. Abre el chat desde Inicio o Herramientas cuando la IA esté activada.
+El aviso de novedades aparece encima de la navegación.
+
+Herramientas y Recursos contiene las demás herramientas y guías. Las
+personalizaciones Founder de la antigua barra lateral siguen controlando el
+orden y la visibilidad de los elementos correspondientes.
 
 ---
 
@@ -54,7 +82,7 @@ Puedes cambiar el proveedor de AI activo en cualquier momento en
 
 ## Gestión de acuarios
 
-**Ruta:** Menú principal → *Gestión de acuarios*
+**Ruta:** Herramientas y Recursos → *Gestión de acuarios*
 
 La gestión de acuarios es el centro principal para realizar un seguimiento de tus
 acuarios.
@@ -137,7 +165,7 @@ Guarda tus datos de forma segura en la nube, vinculados a tu cuenta. Requiere in
 
 ## Herramienta de compatibilidad AI
 
-**Ruta:** Menú principal → *Herramienta de compatibilidad AI*
+**Ruta:** Herramientas y Recursos → *Herramienta de compatibilidad AI*
 **Requiere:** Clave API o nivel gratuito
 
 La herramienta de compatibilidad te permite seleccionar especies de una base de datos
@@ -165,7 +193,7 @@ El informe incluye:
 
 ## Chatbot AI
 
-**Ruta:** Menú principal → *Chatbot AI*
+**Ruta:** Herramientas y Recursos → *Chatbot AI*
 **Requiere:** Clave API o nivel gratuito
 
 El Chatbot es un asistente de acuario de propósito general. Pregunta cualquier cosa
@@ -196,7 +224,7 @@ herramientas AI especializadas:
 
 ## Analizador de fotos
 
-**Ruta:** Chatbot AI → *Chip Analizador de fotos* o Menú principal → *Analizador de
+**Ruta:** Chatbot AI → *Chip Analizador de fotos* o Herramientas y Recursos → *Analizador de
 fotos*
 
 **Requiere:** Clave API o nivel gratuito (Gemini u OpenAI para mejores resultados)
@@ -277,7 +305,7 @@ Hydros).
 
 ## Asistente de población AI
 
-**Ruta:** Menú principal → *Asistente de población AI*
+**Ruta:** Herramientas y Recursos → *Asistente de población AI*
 **Requiere:** Clave API o nivel gratuito
 
 Obtén recomendaciones de población personalizadas para un acuario nuevo o existente.
@@ -298,7 +326,7 @@ orientación sobre densidad de población.
 
 ## Calculadoras de acuario
 
-**Ruta:** Menú principal → *Calculadoras*
+**Ruta:** Herramientas y Recursos → *Calculadoras*
 
 Un conjunto de calculadoras instantáneas sin conexión — no se necesita clave API.
 
@@ -311,7 +339,7 @@ Un conjunto de calculadoras instantáneas sin conexión — no se necesita clave
 
 ### Calculadora de volumen de acuario
 
-**Ruta:** Menú principal → *Calculadora de volumen de acuario*
+**Ruta:** Herramientas y Recursos → *Calculadora de volumen de acuario*
 
 Calcula el volumen de agua de acuarios rectangulares, cilíndricos o hexagonales
 usando dimensiones internas.
@@ -383,7 +411,7 @@ recurrentes.
 
 ## Historial de análisis
 
-**Ruta:** Menú principal → *Historial de análisis*
+**Ruta:** Herramientas y Recursos → *Historial de análisis*
 
 Cada resultado de AI (informe de compatibilidad, recomendación de población, análisis
 de parámetros del agua, info de peces, análisis de fotos) se guarda aquí
@@ -397,7 +425,7 @@ automáticamente.
 
 ## Comunidad
 
-**Ruta:** Menú principal → *Comunidad*
+**Ruta:** Herramientas y Recursos → *Comunidad*
 
 Navega y comparte publicaciones con otros usuarios de Aquarium AI. Inicia sesión
 (anónimamente o con Google/Facebook) para publicar, comentar, reaccionar y editar
@@ -426,7 +454,7 @@ publicaciones de la comunidad.
 
 ## Configuración y apariencia
 
-**Ruta:** Menú principal → *Configuración*
+**Ruta:** Herramientas y Recursos → *Configuración*
 
 | Configuración | Descripción |
 | ------------- | ----------- |
@@ -461,7 +489,7 @@ Cuando está activada, la app sube silenciosamente una copia de seguridad en la 
 
 ### Apariencia
 
-**Ruta:** Menú principal → *Apariencia* (o Configuración → Apariencia)
+**Ruta:** Herramientas y Recursos → *Apariencia* (o Configuración → Apariencia)
 
 - Elige entre **15 temas de color** incluyendo Material You (color dinámico de tu
   fondo de pantalla)
