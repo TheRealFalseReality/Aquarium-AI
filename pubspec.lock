@@ -682,10 +682,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_local_notifications
-      sha256: "5aecbb03cb2c72fea7688ba55b9ab21b4eee4a9a8512b15419a67f5dab4c9c52"
+      sha256: cc29d7a6fd2487ae9e62f8f8bfe1a57a38cf7fa929b15bcbf6caed760c07829f
       url: "https://pub.dev"
     source: hosted
-    version: "23.1.0"
+    version: "23.2.0"
   flutter_local_notifications_linux:
     dependency: transitive
     description:
@@ -706,10 +706,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_local_notifications_web
-      sha256: "0f5f4f17e71b2546a379f015ecafe73cc9ae4ecba9d67add009c164980ae2373"
+      sha256: "6643bc279ad092f27e1cbb036efd38de7e836709a679cbd876f7dda65ab9f278"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "2.1.1"
   flutter_local_notifications_windows:
     dependency: transitive
     description:
