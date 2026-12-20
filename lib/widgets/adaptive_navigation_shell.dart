@@ -151,6 +151,7 @@ class _AdaptiveNavigationShellState
   bool _startupPending = true;
   bool _startupScheduled = false;
   bool _wasOnboarding = false;
+  AppDestination? _rootModalOrigin;
   String? _releaseVersion;
   static const _releaseVersionKey = 'changelog_shown_version';
   static const _releaseShownAtKey = 'changelog_banner_shown_at';
@@ -254,9 +255,16 @@ class _AdaptiveNavigationShellState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() {
+        final wasActive = _activeModals[destination] ?? false;
         _activeModals[destination] = active;
-        if (destination == AppDestination.home && active) {
-          _selected = AppDestination.home;
+        if (destination == AppDestination.home) {
+          if (active && !wasActive) {
+            _rootModalOrigin = _selected;
+            _selected = AppDestination.home;
+          } else if (!active && wasActive) {
+            if (_rootModalOrigin case final origin?) _selected = origin;
+            _rootModalOrigin = null;
+          }
         }
       });
     });
@@ -266,6 +274,7 @@ class _AdaptiveNavigationShellState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
+          _rootModalOrigin = null;
           if (_wasOnboarding && route?.settings.name == '/') {
             _startupPending = true;
           }

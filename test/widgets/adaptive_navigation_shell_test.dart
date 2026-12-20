@@ -526,7 +526,7 @@ void main() {
     expect(find.text('My Tanks'), findsOneWidget);
   });
 
-  testWidgets('customization opens from a non-home tab', (tester) async {
+  testWidgets('customization returns to the originating tab', (tester) async {
     await tester.pumpWidget(
       app(GlobalKey<NavigatorState>(), RootNavigationObserver()),
     );
@@ -535,6 +535,17 @@ void main() {
     await tester.pumpAndSettle();
     await openEditor(tester);
     expect(find.text('Reset to default'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppearanceScreen), findsOneWidget);
+    await tester.tap(find.text('Customize bottom navigation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppearanceScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('page /tools'), findsOneWidget);
   });
 
   testWidgets('choosing an existing destination swaps the shown slots', (
@@ -648,5 +659,55 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Root dialog'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('page /tools'), findsOneWidget);
+  });
+
+  testWidgets('stacked root dialogs restore their originating tab', (
+    tester,
+  ) async {
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(app(key, RootNavigationObserver()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    showDialog<void>(
+      context: key.currentContext!,
+      builder: (_) => const AlertDialog(title: Text('First dialog')),
+    );
+    await tester.pumpAndSettle();
+    showDialog<void>(
+      context: key.currentContext!,
+      builder: (_) => const AlertDialog(title: Text('Second dialog')),
+    );
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('First dialog'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('page /tools'), findsOneWidget);
+  });
+
+  testWidgets('root page navigation supersedes a dialog origin', (tester) async {
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(app(key, RootNavigationObserver()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    showDialog<void>(
+      context: key.currentContext!,
+      builder: (_) => const AlertDialog(title: Text('Root dialog')),
+    );
+    await tester.pumpAndSettle();
+    key.currentState!.pushNamed('/notifications');
+    await tester.pumpAndSettle();
+    key.currentState!.pop();
+    await tester.pumpAndSettle();
+    key.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('page /'), findsOneWidget);
+    expect(find.text('page /tools'), findsNothing);
   });
 }
