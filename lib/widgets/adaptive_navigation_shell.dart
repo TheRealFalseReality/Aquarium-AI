@@ -576,7 +576,13 @@ class _AdaptiveNavigationShellState
 
     final body = IndexedStack(
       index: visited.indexOf(_selected),
-      children: [for (final item in visited) _navigator(item)],
+      children: [
+        for (final item in visited)
+          TickerMode(
+            enabled: item == _selected,
+            child: _navigator(item),
+          ),
+      ],
     );
 
     return LayoutBuilder(
