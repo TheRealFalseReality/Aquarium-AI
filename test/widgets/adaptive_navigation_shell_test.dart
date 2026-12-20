@@ -59,22 +59,20 @@ void main() {
         ),
         onGenerateRoute: (settings) => MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => RootNavigationBackGuard(
-            child: settings.name == '/' && rootPage != null
-                ? rootPage
-                : settings.name == '/appearance'
-                ? const AppearanceScreen()
-                : MainLayout(
-                    title: settings.name ?? '/',
-                    child: SizedBox.expand(
-                      key: const ValueKey('page-surface'),
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        child: Text('page ${settings.name}'),
-                      ),
+          builder: (_) => settings.name == '/' && rootPage != null
+              ? rootPage
+              : settings.name == '/appearance'
+              ? const AppearanceScreen()
+              : MainLayout(
+                  title: settings.name ?? '/',
+                  child: SizedBox.expand(
+                    key: const ValueKey('page-surface'),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: Text('page ${settings.name}'),
                     ),
                   ),
-          ),
+                ),
         ),
       ),
     );
@@ -443,6 +441,41 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('page /tools'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('page /'), findsOneWidget);
+  });
+
+  testWidgets('system back preserves directly pushed hidden root pages', (
+    tester,
+  ) async {
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(app(key, RootNavigationObserver()));
+    await tester.pumpAndSettle();
+    key.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Direct root page')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tools').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is PopupMenuItem<String> && widget.value == 'settings',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('page /tools'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Direct root page'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('page /'), findsOneWidget);

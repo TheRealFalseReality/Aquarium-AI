@@ -782,10 +782,7 @@ class MyApp extends ConsumerWidget {
               CrashlyticsService.setCurrentScreen(screenName);
             }
 
-            return FadeSlideRoute(
-              page: RootNavigationBackGuard(child: page),
-              settings: settings,
-            );
+            return FadeSlideRoute(page: page, settings: settings);
           },
         );
       },

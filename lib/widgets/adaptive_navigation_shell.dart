@@ -12,45 +12,28 @@ import '../services/analytics_service.dart';
 class NavigationShellScope extends InheritedWidget {
   const NavigationShellScope({
     required this.customize,
-    required this.rootIsActive,
-    required this.handleBack,
-    required this.rootNavigatorKey,
     required super.child,
     super.key,
   });
 
   final VoidCallback customize;
-  final bool rootIsActive;
-  final VoidCallback handleBack;
-  final GlobalKey<NavigatorState> rootNavigatorKey;
 
   static NavigationShellScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NavigationShellScope>();
 
   @override
   bool updateShouldNotify(NavigationShellScope oldWidget) =>
-      customize != oldWidget.customize ||
-      rootIsActive != oldWidget.rootIsActive;
+      customize != oldWidget.customize;
 }
 
-class RootNavigationBackGuard extends StatelessWidget {
-  const RootNavigationBackGuard({required this.child, super.key});
-
-  final Widget child;
+class _RootBackEntry extends PopEntry<Object?> {
+  @override
+  final ValueNotifier<bool> canPopNotifier = ValueNotifier(true);
+  VoidCallback? handleBack;
 
   @override
-  Widget build(BuildContext context) {
-    final shell = NavigationShellScope.maybeOf(context);
-    final isRootRoute =
-        shell != null &&
-        Navigator.of(context) == shell.rootNavigatorKey.currentState;
-    return PopScope(
-      canPop: !isRootRoute || shell.rootIsActive,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && isRootRoute && !shell.rootIsActive) shell.handleBack();
-      },
-      child: child,
-    );
+  void onPopInvokedWithResult(bool didPop, Object? result) {
+    if (!didPop && !canPopNotifier.value) handleBack?.call();
   }
 }
 
@@ -98,22 +81,41 @@ class _ModalTrackingObserver extends NavigatorObserver {
 
 class RootNavigationObserver extends _ModalTrackingObserver {
   ValueChanged<Route<dynamic>?>? onNavigation;
+  final _backEntry = _RootBackEntry();
+
+  void _registerBackEntry(Route<dynamic>? route) {
+    if (route is PageRoute) route.registerPopEntry(_backEntry);
+  }
+
+  void _unregisterBackEntry(Route<dynamic>? route) {
+    if (route is PageRoute) route.unregisterPopEntry(_backEntry);
+  }
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
+    _registerBackEntry(route);
     if (previousRoute != null && route is PageRoute) onNavigation?.call(route);
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
+    _unregisterBackEntry(route);
     if (route is PageRoute) onNavigation?.call(previousRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didRemove(route, previousRoute);
+    _unregisterBackEntry(route);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    _unregisterBackEntry(oldRoute);
+    _registerBackEntry(newRoute);
     if (newRoute is PageRoute) onNavigation?.call(newRoute);
   }
 }
@@ -137,7 +139,14 @@ class AdaptiveNavigationShell extends ConsumerStatefulWidget {
 
 class _AdaptiveNavigationShellState
     extends ConsumerState<AdaptiveNavigationShell> {
-  AppDestination _selected = AppDestination.home;
+  AppDestination _selectedDestination = AppDestination.home;
+  AppDestination get _selected => _selectedDestination;
+  set _selected(AppDestination destination) {
+    _selectedDestination = destination;
+    widget.rootObserver._backEntry.canPopNotifier.value =
+        destination == AppDestination.home;
+  }
+
   bool _navigationHidden = false;
   bool _startupPending = true;
   bool _startupScheduled = false;
@@ -156,6 +165,7 @@ class _AdaptiveNavigationShellState
   @override
   void initState() {
     super.initState();
+    widget.rootObserver._backEntry.handleBack = _handleBack;
     widget.rootObserver.onNavigation = _showRoot;
     widget.rootObserver.onModalChanged = (active) =>
         _updateModal(AppDestination.home, active);
@@ -226,6 +236,8 @@ class _AdaptiveNavigationShellState
 
   @override
   void dispose() {
+    widget.rootObserver._backEntry.handleBack = null;
+    widget.rootObserver._backEntry.canPopNotifier.value = true;
     widget.rootObserver.onNavigation = null;
     widget.rootObserver.onModalChanged = null;
     widget.rootObserver.onPageChanged = null;
@@ -578,10 +590,7 @@ class _AdaptiveNavigationShellState
       index: visited.indexOf(_selected),
       children: [
         for (final item in visited)
-          TickerMode(
-            enabled: item == _selected,
-            child: _navigator(item),
-          ),
+          TickerMode(enabled: item == _selected, child: _navigator(item)),
       ],
     );
 
@@ -601,9 +610,6 @@ class _AdaptiveNavigationShellState
         final bottomClearance = barClearance + (showRelease ? 72 : 0);
         return NavigationShellScope(
           customize: () => _customize(destinations),
-          rootIsActive: _selected == AppDestination.home,
-          handleBack: _handleBack,
-          rootNavigatorKey: widget.rootNavigatorKey,
           child: Stack(
             children: [
               Column(
