@@ -205,7 +205,10 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
       next,
     ) {
       if (!context.mounted) return;
-      if (next.recommendations != null && next.recommendations!.isNotEmpty) {
+      if (_currentTankForRecommendations != null &&
+          next.recommendations != null &&
+          next.recommendations!.isNotEmpty &&
+          previous?.recommendations != next.recommendations) {
         // Hide loading dialog if it's showing
         if (Navigator.canPop(context)) {
           Navigator.of(context).pop(); // Close loading dialog
@@ -239,11 +242,16 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
           );
         }
       }
-      if (next.error != null) {
+      if (_currentTankForRecommendations != null &&
+          next.error != null &&
+          previous?.error != next.error) {
         // Hide loading dialog if it's showing
         if (Navigator.canPop(context)) {
           Navigator.of(context).pop(); // Close loading dialog
         }
+        _currentTankForRecommendations = null;
+        _currentExistingFish = null;
+        _additionalNotes = '';
 
         // Show error with appropriate action
         context.showAccessibleMessage(
@@ -280,6 +288,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
             next.report!,
             fishType: _currentTankForCompatibility!.type,
             contextTank: _currentTankForCompatibility,
+            useRootNavigator: false,
           );
         }
 
@@ -4583,6 +4592,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
     // Show options dialog first
     final options = await showDialog<StockingRecommendationOptions>(
       context: context,
+      useRootNavigator: false,
       builder: (context) => const StockingRecommendationOptionsDialog(),
     );
 
@@ -4655,6 +4665,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
     // Show loading overlay
     showDialog(
       context: context,
+      useRootNavigator: false,
       barrierDismissible: false,
       builder: (context) => PopScope(
         canPop: false, // Prevent back button during loading
@@ -4678,6 +4689,9 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: () {
+                        _currentTankForRecommendations = null;
+                        _currentExistingFish = null;
+                        _additionalNotes = '';
                         ref.read(aquariumStockingProvider.notifier).cancel();
                         Navigator.pop(context);
                       },
@@ -4746,6 +4760,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
     // Show options dialog first
     final options = await showDialog<StockingRecommendationOptions>(
       context: context,
+      useRootNavigator: false,
       builder: (context) => const StockingRecommendationOptionsDialog(
         isCompatibilityAnalysis: true,
       ),
@@ -4841,6 +4856,7 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
     // Show loading overlay
     showDialog(
       context: context,
+      useRootNavigator: false,
       barrierDismissible: false,
       builder: (context) => PopScope(
         canPop: false, // Prevent back button during loading

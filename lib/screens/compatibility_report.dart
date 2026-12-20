@@ -49,12 +49,14 @@ void showReportDialog(
   bool fromHistory = false,
   String? fishType,
   Tank? contextTank,
+  bool useRootNavigator = true,
 }) {
   // Capture the parent context before the dialog builder so it remains valid
   // after Navigator.of(dialogContext).pop() disposes the dialog route.
   final parentContext = context;
   showDialog(
     context: context,
+    useRootNavigator: useRootNavigator,
     builder: (dialogContext) => Consumer(
       builder: (dialogContext, ref, child) {
         final context = dialogContext;
