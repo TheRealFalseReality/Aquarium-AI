@@ -536,132 +536,148 @@ class ChatbotScreenState extends ConsumerState<ChatbotScreen>
       title: l10n.aiChatbot,
       bottomNavigationBar: const AdBanner(),
       child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
-                child: Row(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.aiChatbot,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: l10n.chatbotConversationsTitle,
+                    onSelected: (value) {
+                      if (value == 'new_empty') {
+                        _showCreateConversationDialog(
+                          copyCurrentMessages: false,
+                        );
+                      } else if (value == 'save_copy') {
+                        _showCreateConversationDialog(
+                          copyCurrentMessages: true,
+                        );
+                      } else if (value == 'manage') {
+                        _openConversationManager();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'manage',
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(l10n.chatbotManageConversations),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'save_copy',
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(l10n.chatbotSaveConversationCopy),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'new_empty',
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(l10n.chatbotNewConversation),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    icon: const Icon(Icons.forum_outlined),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Column(
                   children: [
                     Expanded(
-                      child: Text(
-                        l10n.aiChatbot,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    PopupMenuButton<String>(
-                      tooltip: l10n.chatbotConversationsTitle,
-                      onSelected: (value) {
-                        if (value == 'new_empty') {
-                          _showCreateConversationDialog(
-                            copyCurrentMessages: false,
-                          );
-                        } else if (value == 'save_copy') {
-                          _showCreateConversationDialog(
-                            copyCurrentMessages: true,
-                          );
-                        } else if (value == 'manage') {
-                          _openConversationManager();
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'manage',
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(l10n.chatbotManageConversations),
-                              ),
-                            ],
+                      child: Stack(
+                        children: [
+                          ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+                            itemCount: chatState.messages.length,
+                            itemBuilder: (context, index) {
+                              final item = chatState.messages[index];
+                              if (item.isAd) {
+                                return const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 8,
+                                  ),
+                                  child: NativeAdWidget(),
+                                );
+                              }
+                              return MessageBubble(
+                                isUser: item.isUser,
+                                text: item.text,
+                                followUpQuestions: item.followUpQuestions,
+                                analysisResult: item.analysisResult,
+                                automationScript: item.automationScript,
+                                photoAnalysisResult: item.photoAnalysisResult,
+                                fishInfoResult: item.fishInfoResult,
+                                photoBytes: item.photoBytes,
+                                isError: item.isError,
+                                isRetryable: item.isRetryable,
+                                isApiKeyError: item.isApiKeyError,
+                                isQuotaError: item.isQuotaError,
+                                originalMessage: item.originalMessage,
+                              );
+                            },
                           ),
-                        ),
-                        PopupMenuItem(
-                          value: 'save_copy',
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(l10n.chatbotSaveConversationCopy),
+                          if (_expandedMenu != null)
+                            Positioned.fill(
+                              child: GestureDetector(
+                                onTap: () =>
+                                    setState(() => _expandedMenu = null),
+                                child: Container(color: Colors.transparent),
                               ),
-                            ],
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: 'new_empty',
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(l10n.chatbotNewConversation),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      icon: const Icon(Icons.forum_outlined),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Stack(
-                  children: [
-                    ListView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
-                      itemCount: chatState.messages.length,
-                      itemBuilder: (context, index) {
-                        final item = chatState.messages[index];
-                        if (item.isAd) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: 10,
-                              horizontal: 8,
                             ),
-                            child: NativeAdWidget(),
-                          );
-                        }
-                        return MessageBubble(
-                          isUser: item.isUser,
-                          text: item.text,
-                          followUpQuestions: item.followUpQuestions,
-                          analysisResult: item.analysisResult,
-                          automationScript: item.automationScript,
-                          photoAnalysisResult: item.photoAnalysisResult,
-                          fishInfoResult: item.fishInfoResult,
-                          photoBytes: item.photoBytes,
-                          isError: item.isError,
-                          isRetryable: item.isRetryable,
-                          isApiKeyError: item.isApiKeyError,
-                          isQuotaError: item.isQuotaError,
-                          originalMessage: item.originalMessage,
-                        );
-                      },
+                          if (_showScrollButton)
+                            Positioned(
+                              bottom: 12,
+                              right: 16,
+                              child: FloatingActionButton.small(
+                                onPressed: _scrollToBottom,
+                                tooltip: l10n.viewSection,
+                                child: const Icon(Icons.arrow_downward_rounded),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                    if (_expandedMenu != null)
-                      Positioned.fill(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _expandedMenu = null),
-                          child: Container(color: Colors.transparent),
-                        ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight,
                       ),
-                    if (_showScrollButton)
-                      Positioned(
-                        bottom: 12,
-                        right: 16,
-                        child: FloatingActionButton.small(
-                          onPressed: _scrollToBottom,
-                          tooltip: l10n.viewSection,
-                          child: const Icon(Icons.arrow_downward_rounded),
-                        ),
+                      child: SingleChildScrollView(
+                        reverse: true,
+                        child: _composer(chatState, constraints.maxHeight),
                       ),
+                    ),
                   ],
                 ),
               ),
-              _composer(chatState, constraints.maxHeight),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -729,24 +745,31 @@ class ChatbotScreenState extends ConsumerState<ChatbotScreen>
                           width: focused ? 2 : 1,
                         ),
                       ),
-                      child: TextField(
-                        controller: _inputController,
-                        focusNode: _inputFocusNode,
-                        minLines: 1,
-                        maxLines: 6,
-                        textInputAction: TextInputAction.newline,
-                        decoration: InputDecoration(
-                          hintText: l10n.askAIFollowUpHint,
-                          border: InputBorder.none,
-                          hintStyle: TextStyle(
-                            color: cs.onSurface.withOpacity(0.45),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: availableHeight > 80
+                              ? availableHeight - 24
+                              : 56,
                         ),
-                        onSubmitted: (_) => _sendCurrentMessage(),
+                        child: TextField(
+                          controller: _inputController,
+                          focusNode: _inputFocusNode,
+                          minLines: 1,
+                          maxLines: 6,
+                          textInputAction: TextInputAction.newline,
+                          decoration: InputDecoration(
+                            hintText: l10n.askAIFollowUpHint,
+                            border: InputBorder.none,
+                            hintStyle: TextStyle(
+                              color: cs.onSurface.withOpacity(0.45),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                          ),
+                          onSubmitted: (_) => _sendCurrentMessage(),
+                        ),
                       ),
                     ),
                   ),

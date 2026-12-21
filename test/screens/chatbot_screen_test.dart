@@ -103,4 +103,35 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('How do I cycle my aquarium?'), findsOneWidget);
   });
+
+  testWidgets('multiline composer fits above the keyboard', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+
+    await pumpChatbot(tester);
+    await tester.tap(find.byTooltip('Aquarium'));
+    await tester.pumpAndSettle();
+
+    final messageField = find.byType(TextField);
+    await tester.showKeyboard(messageField);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 360);
+    await tester.enterText(
+      messageField,
+      'One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight',
+    );
+    await tester.pumpAndSettle();
+
+    final send = find.byIcon(Icons.send_rounded);
+    expect(tester.takeException(), isNull);
+    expect(send.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(send).dy, lessThanOrEqualTo(280));
+    expect(tester.getBottomLeft(messageField).dy, lessThanOrEqualTo(280));
+    expect(
+      tester.widget<TextField>(messageField).controller!.text,
+      contains('Eight'),
+    );
+  });
 }
