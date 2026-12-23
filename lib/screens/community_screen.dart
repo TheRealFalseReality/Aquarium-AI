@@ -51,12 +51,18 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final user = authState.asData?.value;
     final isSignedIn = user != null && !user.isAnonymous;
     final currentUserId = isSignedIn ? user.uid : '';
+    final profileAction = IconButton(
+      tooltip: l10n.profileTitle,
+      icon: const Icon(Icons.account_circle_outlined),
+      onPressed: () => Navigator.pushNamed(context, '/profile'),
+    );
 
     // While auth is still resolving, show a loading indicator to avoid a
     // flash of the sign-in gate for already-authenticated users.
     if (authState.isLoading) {
       return MainLayout(
         title: l10n.communityTitle,
+        actions: [profileAction],
         child: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -65,12 +71,14 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     if (!isSignedIn) {
       return MainLayout(
         title: l10n.communityTitle,
+        actions: [profileAction],
         child: _buildSignInGate(context, l10n),
       );
     }
 
     return MainLayout(
       title: l10n.communityTitle,
+      actions: [profileAction],
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToCreate(context, feedState.selectedType),
         tooltip: l10n.communityCreatePost,
@@ -156,7 +164,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 4, bottom: 80),
+      padding: EdgeInsets.only(
+        top: 4, bottom: 80 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: items.length,
       itemBuilder: (context, i) {
         final item = items[i];
@@ -184,7 +194,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final cs = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.fromLTRB(
+          32, 32, 32, 32 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
