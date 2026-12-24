@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -2948,6 +2948,13 @@ class TankDetailsScreenState extends ConsumerState<TankDetailsScreen>
                                       : FileImage(File(fishImageUrl))
                                             as ImageProvider)
                                 : null,
+                            onBackgroundImageError: fishImageUrl != null
+                                ? (exception, stackTrace) {
+                                    debugPrint(
+                                      'Error loading fish image ($fishImageUrl): $exception',
+                                    );
+                                  }
+                                : null,
                             backgroundColor: fishImageUrl == null
                                 ? cs.primaryContainer
                                 : null,
@@ -3144,6 +3151,13 @@ class TankDetailsScreenState extends ConsumerState<TankDetailsScreen>
                             ? (fishImageUrl.startsWith('http')
                                   ? CachedNetworkImageProvider(fishImageUrl)
                                   : FileImage(File(fishImageUrl)) as ImageProvider)
+                            : null,
+                        onBackgroundImageError: fishImageUrl != null
+                            ? (exception, stackTrace) {
+                                debugPrint(
+                                  'Error loading fish image ($fishImageUrl): $exception',
+                                );
+                              }
                             : null,
                         backgroundColor:
                             fishImageUrl == null ? cs.tertiaryContainer : null,

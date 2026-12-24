@@ -58,6 +58,9 @@ Vous pouvez changer le fournisseur AI actif à tout moment dans
 
 La gestion des bacs est le hub central pour suivre vos aquariums.
 
+L'accueil affiche Mes bacs avant les promotions et les outils. Touchez cette
+section pour ouvrir la gestion des bacs ou créer votre premier bac.
+
 ### Créer un bac
 
 1. Appuyez sur le bouton **+** (en bas à droite).

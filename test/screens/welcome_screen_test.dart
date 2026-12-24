@@ -1,11 +1,25 @@
 import 'package:fish_ai/screens/changelog_screen.dart';
 import 'package:fish_ai/screens/fish_compatibility_screen.dart';
 import 'package:fish_ai/screens/welcome_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:fish_ai/l10n/app_localizations.dart';
+import 'package:fish_ai/providers/purchase_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+MaterialApp _localizedApp({
+  required Widget home,
+  Map<String, WidgetBuilder> routes = const {},
+}) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routes: routes,
+    home: home,
+  );
+}
 
 void main() {
   group('WelcomeScreen Tests', () {
@@ -17,7 +31,14 @@ void main() {
     testWidgets('WelcomeScreen UI Test', (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          child: MaterialApp(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: false, isLoading: false),
+              ),
+            ),
+          ],
+          child: _localizedApp(
             routes: {
               '/compat-ai': (context) => const FishCompatibilityScreen(),
             },
@@ -26,21 +47,31 @@ void main() {
         ),
       );
 
+      await tester.pumpAndSettle();
+
       // Verify that the 'Aquarium AI' title is displayed.
       expect(find.text('Aquarium AI'), findsOneWidget);
 
       // Tap on the 'AI Compatibility Tool' card and verify that it navigates to the correct screen.
+      await tester.ensureVisible(find.text('AI Compatibility Tool'));
       await tester.tap(find.text('AI Compatibility Tool'));
       await tester.pumpAndSettle();
       expect(find.byType(FishCompatibilityScreen), findsOneWidget);
     });
 
-    testWidgets('WelcomeScreen shows My Tanks section', (WidgetTester tester) async {
+    testWidgets('WelcomeScreen shows My Tanks section', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
-          child: MaterialApp(
-            home: const WelcomeScreen(),
-          ),
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: false, isLoading: false),
+              ),
+            ),
+          ],
+          child: _localizedApp(home: const WelcomeScreen()),
         ),
       );
 
@@ -49,25 +80,32 @@ void main() {
 
       // Verify that 'My Tanks' section is displayed
       expect(find.text('My Tanks'), findsWidgets);
-      
+
       // When no tanks, should show "No tanks yet"
-      expect(find.text('No tanks yet'), findsOneWidget);
-      
+      expect(find.text('No tanks yet. Tap to add one!'), findsOneWidget);
+
       // Should show call-to-action button
       expect(find.text('Create Your First Tank'), findsOneWidget);
+
+      expect(
+        tester.getTopLeft(find.text('Create Your First Tank')).dy,
+        lessThan(tester.getTopLeft(find.byTooltip('Filter Cards')).dy),
+      );
     });
 
-    testWidgets('Promotion dialog resets after 48 hours', (WidgetTester tester) async {
+    testWidgets('Promotion dialog resets after 48 hours', (
+      WidgetTester tester,
+    ) async {
       // Set a timestamp that is more than 48 hours ago
-      final moreThan48HoursAgo = DateTime.now().millisecondsSinceEpoch - (49 * 60 * 60 * 1000);
+      final moreThan48HoursAgo =
+          DateTime.now().millisecondsSinceEpoch - (49 * 60 * 60 * 1000);
       SharedPreferences.setMockInitialValues({
         'promotion_dialog_timestamp': moreThan48HoursAgo,
       });
 
-      
       await tester.pumpWidget(
         ProviderScope(
-          child: MaterialApp(
+          child: _localizedApp(
             home: Builder(
               builder: (context) {
                 // Mock the dialog showing to count how many times it's called
@@ -87,28 +125,28 @@ void main() {
       expect(find.byType(WelcomeScreen), findsOneWidget);
     });
 
-    testWidgets('Promotion dialog does not show if less than 48 hours have passed', (WidgetTester tester) async {
-      // Set a timestamp that is less than 48 hours ago
-      final lessThan48HoursAgo = DateTime.now().millisecondsSinceEpoch - (24 * 60 * 60 * 1000);
-      SharedPreferences.setMockInitialValues({
-        'promotion_dialog_timestamp': lessThan48HoursAgo,
-      });
+    testWidgets(
+      'Promotion dialog does not show if less than 48 hours have passed',
+      (WidgetTester tester) async {
+        // Set a timestamp that is less than 48 hours ago
+        final lessThan48HoursAgo =
+            DateTime.now().millisecondsSinceEpoch - (24 * 60 * 60 * 1000);
+        SharedPreferences.setMockInitialValues({
+          'promotion_dialog_timestamp': lessThan48HoursAgo,
+        });
 
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: const WelcomeScreen(),
-          ),
-        ),
-      );
+        await tester.pumpWidget(
+          ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+        );
 
-      // Wait for the dialog check timer
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+        // Wait for the dialog check timer
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
 
-      // The dialog should not show since less than 48 hours have passed
-      expect(find.byType(WelcomeScreen), findsOneWidget);
-    });
+        // The dialog should not show since less than 48 hours have passed
+        expect(find.byType(WelcomeScreen), findsOneWidget);
+      },
+    );
 
     test('resetPromotionDialog clears timestamp', () async {
       // Set initial timestamp
@@ -128,7 +166,9 @@ void main() {
 
     test('setPromotionDialogTimestamp sets timestamp correctly', () async {
       // Set a specific timestamp
-      final testTimestamp = DateTime.now().millisecondsSinceEpoch - (25 * 60 * 60 * 1000); // 25 hours ago
+      final testTimestamp =
+          DateTime.now().millisecondsSinceEpoch -
+          (25 * 60 * 60 * 1000); // 25 hours ago
       await WelcomeScreen.setPromotionDialogTimestamp(testTimestamp);
 
       // Verify timestamp was set
@@ -139,7 +179,7 @@ void main() {
     test('checkPromotionDialogStatus works without throwing', () async {
       // This is mainly to ensure the debug method doesn't crash
       await WelcomeScreen.checkPromotionDialogStatus();
-      
+
       // Set a timestamp and check again
       final testTimestamp = DateTime.now().millisecondsSinceEpoch;
       await WelcomeScreen.setPromotionDialogTimestamp(testTimestamp);
@@ -164,18 +204,16 @@ void main() {
       SharedPreferences.setMockInitialValues({});
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: WelcomeScreen(),
-          ),
-        ),
+        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
       );
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
     });
 
-    testWidgets('Banner persists within 3-day window', (WidgetTester tester) async {
+    testWidgets('Banner persists within 3-day window', (
+      WidgetTester tester,
+    ) async {
       final oneDayAgo =
           DateTime.now().millisecondsSinceEpoch - (1 * 24 * 60 * 60 * 1000);
       SharedPreferences.setMockInitialValues({
@@ -184,18 +222,16 @@ void main() {
       });
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: WelcomeScreen(),
-          ),
-        ),
+        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
       );
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
     });
 
-    testWidgets('Banner auto-dismisses after 3 days', (WidgetTester tester) async {
+    testWidgets('Banner auto-dismisses after 3 days', (
+      WidgetTester tester,
+    ) async {
       final fourDaysAgo =
           DateTime.now().millisecondsSinceEpoch - (4 * 24 * 60 * 60 * 1000);
       SharedPreferences.setMockInitialValues({
@@ -204,11 +240,7 @@ void main() {
       });
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: WelcomeScreen(),
-          ),
-        ),
+        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
       );
       await tester.pumpAndSettle();
 
@@ -219,15 +251,13 @@ void main() {
       expect(prefs.containsKey('changelog_banner_shown_at'), isFalse);
     });
 
-    testWidgets('Banner dismisses via close button', (WidgetTester tester) async {
+    testWidgets('Banner dismisses via close button', (
+      WidgetTester tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: WelcomeScreen(),
-          ),
-        ),
+        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
       );
       await tester.pumpAndSettle();
 
@@ -243,15 +273,13 @@ void main() {
       expect(prefs.containsKey('changelog_banner_shown_at'), isFalse);
     });
 
-    testWidgets('Banner tap navigates to ChangelogScreen', (WidgetTester tester) async {
+    testWidgets('Banner tap navigates to ChangelogScreen', (
+      WidgetTester tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: WelcomeScreen(),
-          ),
-        ),
+        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
       );
       await tester.pumpAndSettle();
 

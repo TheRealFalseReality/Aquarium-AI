@@ -59,6 +59,9 @@ Puedes cambiar el proveedor de AI activo en cualquier momento en
 La gestión de acuarios es el centro principal para realizar un seguimiento de tus
 acuarios.
 
+La pantalla de inicio muestra Mis acuarios antes de las promociones y herramientas.
+Tócala para abrir la gestión de acuarios o crear tu primer acuario.
+
 ### Crear un acuario
 
 1. Toca el botón **+** (abajo a la derecha).

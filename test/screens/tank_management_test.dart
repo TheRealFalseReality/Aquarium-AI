@@ -4,7 +4,7 @@ import 'package:fish_ai/utils/tank_harmony_calculator.dart';
 import 'package:fish_ai/screens/tank_management_screen.dart';
 import 'package:fish_ai/screens/tank_creation_screen.dart';
 import 'package:fish_ai/constants.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

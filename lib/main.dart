@@ -10,9 +10,8 @@ import 'package:fish_ai/screens/aquarium_stocking_screen.dart';
 import 'package:fish_ai/screens/settings_screen.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -177,7 +176,9 @@ Future<void> _initializeAppCheck() async {
       // App Attest requires iOS 14+ / macOS 14+.  For older OS targets
       // you can use AppleAppAttestWithDeviceCheckFallbackProvider().
       // ---------------------------------------------------------------
-      providerApple: kDebugMode ? AppleDebugProvider() : AppleAppAttestProvider(),
+      providerApple: kDebugMode
+          ? AppleDebugProvider()
+          : AppleAppAttestProvider(),
 
       // ---------------------------------------------------------------
       // Web: reCAPTCHA v3.
@@ -390,9 +391,9 @@ void main() async {
   // This must happen after navigatorKey is created but before runApp so that
   // cold-start links are captured. Warm-start links are handled by the
   // stream listener inside DeepLinkService.
-  DeepLinkService.instance
-      .initialize(navigatorKey: navigatorKey)
-      .catchError((error) {
+  DeepLinkService.instance.initialize(navigatorKey: navigatorKey).catchError((
+    error,
+  ) {
     if (kDebugMode) {
       debugPrint('DeepLinkService initialization error: $error');
     }
@@ -580,9 +581,7 @@ class MyApp extends ConsumerWidget {
           // null means use system locale
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: const [
             Locale('en'), // English
@@ -600,7 +599,11 @@ class MyApp extends ConsumerWidget {
                 DeepLinkService.instance.processPendingDeepLink();
               });
             }
-            return child!;
+            // Bridges theme + localizations to dependencies that still use
+            // package:flutter/material.dart (e.g. flutter_markdown_plus,
+            // fl_chart, flutter_colorpicker). Remove once they migrate.
+            // ignore: deprecated_member_use
+            return MaterialUiCompatibilityBridge(child: child!);
           },
           // debugShowCheckedModeBanner: false,
           onGenerateRoute: (settings) {
@@ -683,8 +686,8 @@ class MyApp extends ConsumerWidget {
                 break;
               case '/settings':
                 {
-                  final openAIProvider = (args is Map &&
-                          args['openAIProvider'] == true);
+                  final openAIProvider =
+                      (args is Map && args['openAIProvider'] == true);
                   page = SettingsScreen(openAIProvider: openAIProvider);
                 }
                 screenName = 'settings_screen';
@@ -755,13 +758,12 @@ class MyApp extends ConsumerWidget {
 
             // Log screen view (non-blocking) only if Firebase is initialized
             if (_firebaseInitialized) {
-              AnalyticsService.logScreenView(screenName: screenName).catchError(
-                (error) {
-                  if (kDebugMode) {
-                    print('Analytics screen view error: $error');
-                  }
-                },
-              );
+              AnalyticsService.logScreenView(screenName: screenName)
+                  .catchError((error) {
+                    if (kDebugMode) {
+                      print('Analytics screen view error: $error');
+                    }
+                  });
               // Update Crashlytics current_screen key so crash reports include
               // the screen the user was on at the time of the crash.
               CrashlyticsService.setCurrentScreen(screenName);

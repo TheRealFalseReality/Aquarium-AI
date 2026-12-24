@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -2092,13 +2092,18 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                 image: (backgroundPhoto.imageUrl?.startsWith('http') ?? false)
                     ? CachedNetworkImageProvider(backgroundPhoto.imageUrl!)
                           as ImageProvider
-                    : FileImage(File(backgroundPhoto.imagePath!)),
+                    : FileImage(File((backgroundPhoto.imagePath ?? backgroundPhoto.imageUrl)!)),
                 fit: BoxFit.cover,
                 opacity: 0.8,
                 colorFilter: ColorFilter.mode(
                   Colors.black.withOpacity(0.3),
                   BlendMode.darken,
                 ),
+                onError: (exception, stackTrace) {
+                  debugPrint(
+                    'Error loading tank background photo: $exception',
+                  );
+                },
               )
             : null,
         color: backgroundPhoto != null ? cs.surfaceContainerHighest : null,
@@ -4473,6 +4478,13 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                                 ? CachedNetworkImageProvider(fishImageUrl)
                                 : FileImage(File(fishImageUrl)) as ImageProvider)
                           : null,
+                      onBackgroundImageError: fishImageUrl != null
+                          ? (exception, stackTrace) {
+                              debugPrint(
+                                'Error loading fish image ($fishImageUrl): $exception',
+                              );
+                            }
+                          : null,
                       backgroundColor: fishImageUrl == null
                           ? Theme.of(context).colorScheme.primaryContainer
                           : null,
@@ -4573,6 +4585,13 @@ class TankManagementScreenState extends ConsumerState<TankManagementScreen> {
                     ? (fishImageUrl.startsWith('http')
                           ? CachedNetworkImageProvider(fishImageUrl)
                           : FileImage(File(fishImageUrl)) as ImageProvider)
+                    : null,
+                onBackgroundImageError: fishImageUrl != null
+                    ? (exception, stackTrace) {
+                        debugPrint(
+                          'Error loading fish image ($fishImageUrl): $exception',
+                        );
+                      }
                     : null,
                 backgroundColor: fishImageUrl == null
                     ? Theme.of(context).colorScheme.primaryContainer

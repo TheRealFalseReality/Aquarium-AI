@@ -59,6 +59,9 @@ wechseln.
 
 Die Tankverwaltung ist die zentrale Anlaufstelle für die Verfolgung Ihrer Aquarien.
 
+Auf der Startseite steht „Meine Aquarien“ vor Aktionen und Werkzeugkarten. Tippen
+Sie darauf, um die Tankverwaltung zu öffnen oder Ihr erstes Aquarium anzulegen.
+
 ### Einen Tank erstellen
 
 1. Tippen Sie auf die **+**-Schaltfläche (unten rechts).
