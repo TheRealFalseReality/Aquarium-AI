@@ -34,7 +34,7 @@ dependencies:
   firebase_storage: ^14.0.1
   google_sign_in: ^7.2.0
   flutter_facebook_auth: ^7.2.0
-  dart_openai: ^8.0.0
+  dart_openai: ^9.0.1
   groq: ^1.1.1
   http: ^1.6.0
   uuid: ^4.5.3
