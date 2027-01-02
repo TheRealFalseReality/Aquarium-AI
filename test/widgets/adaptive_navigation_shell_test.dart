@@ -238,21 +238,26 @@ void main() {
         app(
           GlobalKey<NavigatorState>(),
           RootNavigationObserver(),
-          rootPage: Scaffold(
-            body: ListView(
-              children: [
-                const SizedBox(height: 800),
-                TextButton(
-                  key: const Key('last-control'),
-                  onPressed: () {},
-                  child: const Text('Last control'),
-                ),
-              ],
-            ),
-            bottomNavigationBar: const SizedBox(height: 40, child: Text('Ad')),
-            floatingActionButton: FloatingActionButton(
-              onPressed: () {},
-              child: const Icon(Icons.add),
+          rootPage: Builder(
+            builder: (context) => Scaffold(
+              body: ListView(
+                children: [
+                  const SizedBox(height: 800),
+                  TextButton(
+                    key: const Key('last-control'),
+                    onPressed: () {},
+                    child: const Text('Last control'),
+                  ),
+                ],
+              ),
+              bottomNavigationBar: navigationClearanceBar(
+                context,
+                const SizedBox(height: 40, child: Text('Ad')),
+              ),
+              floatingActionButton: FloatingActionButton(
+                onPressed: () {},
+                child: const Icon(Icons.add),
+              ),
             ),
           ),
         ),
@@ -260,6 +265,7 @@ void main() {
       await tester.pumpAndSettle();
       final banner = find.byKey(const Key('changelog_banner_tap_area'));
       final bar = find.byKey(const ValueKey('floating-navigation'));
+      expect(tester.getRect(find.byType(Scaffold)).bottom, 740);
       expect(tester.getRect(banner).bottom, lessThan(tester.getRect(bar).top));
       expect(
         tester.getRect(find.text('Ad')).bottom,

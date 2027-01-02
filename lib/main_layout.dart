@@ -9,6 +9,7 @@ class MainLayout extends StatelessWidget {
   final List<Widget>? actions;
   final Widget? bottomNavigationBar;
   final Widget? floatingActionButton;
+  final bool reserveNavigationSpace;
 
   const MainLayout({
     required this.title,
@@ -16,6 +17,7 @@ class MainLayout extends StatelessWidget {
     this.actions,
     this.bottomNavigationBar,
     this.floatingActionButton,
+    this.reserveNavigationSpace = true,
     super.key,
   });
 
@@ -56,7 +58,9 @@ class MainLayout extends StatelessWidget {
         ],
       ),
       body: child,
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: reserveNavigationSpace
+          ? navigationClearanceBar(context, bottomNavigationBar)
+          : bottomNavigationBar,
       floatingActionButton: floatingActionButton,
     );
   }

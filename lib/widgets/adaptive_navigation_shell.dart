@@ -12,18 +12,32 @@ import '../services/analytics_service.dart';
 class NavigationShellScope extends InheritedWidget {
   const NavigationShellScope({
     required this.customize,
+    required this.bottomClearance,
     required super.child,
     super.key,
   });
 
   final VoidCallback customize;
+  final double bottomClearance;
 
   static NavigationShellScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NavigationShellScope>();
 
   @override
   bool updateShouldNotify(NavigationShellScope oldWidget) =>
-      customize != oldWidget.customize;
+      customize != oldWidget.customize ||
+      bottomClearance != oldWidget.bottomClearance;
+}
+
+/// Reserves space for the shell overlays inside a Scaffold, without shrinking
+/// the Scaffold's background.
+Widget? navigationClearanceBar(BuildContext context, [Widget? child]) {
+  final clearance = NavigationShellScope.maybeOf(context)?.bottomClearance ?? 0;
+  if (clearance == 0) return child;
+  return Padding(
+    padding: EdgeInsets.only(bottom: clearance),
+    child: child ?? const SizedBox.shrink(),
+  );
 }
 
 class _RootBackEntry extends PopEntry<Object?> {
@@ -159,6 +173,7 @@ class _AdaptiveNavigationShellState
   final Set<AppDestination> _visited = {AppDestination.home};
   final Map<AppDestination, GlobalKey<NavigatorState>> _navigatorKeys = {};
   final Map<AppDestination, HeroController> _heroControllers = {};
+  final Map<AppDestination, FocusScopeNode> _tabFocusScopes = {};
   final Map<AppDestination, _ModalTrackingObserver> _observers = {};
   final Map<AppDestination, bool> _activeModals = {};
   final Map<AppDestination, String?> _activePages = {};
@@ -237,6 +252,9 @@ class _AdaptiveNavigationShellState
 
   @override
   void dispose() {
+    for (final focusScope in _tabFocusScopes.values) {
+      focusScope.dispose();
+    }
     widget.rootObserver._backEntry.handleBack = null;
     widget.rootObserver._backEntry.canPopNotifier.value = true;
     widget.rootObserver.onNavigation = null;
@@ -252,6 +270,16 @@ class _AdaptiveNavigationShellState
   }
 
   void _updateModal(AppDestination destination, bool active) {
+    if (destination == AppDestination.home) {
+      final focusEnabled = active || _selected == AppDestination.home;
+      final focusScope = _tabFocusScopes[AppDestination.home];
+      if (focusScope != null) {
+        focusScope
+          ..canRequestFocus = focusEnabled
+          ..descendantsAreFocusable = focusEnabled
+          ..descendantsAreTraversable = focusEnabled;
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() {
@@ -408,6 +436,10 @@ class _AdaptiveNavigationShellState
     setState(() {
       _visited.add(destination);
       _selected = destination;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || (_activeModals[AppDestination.home] ?? false)) return;
+      _tabFocusScopes[destination]?.requestFocus();
     });
   }
 
@@ -608,7 +640,28 @@ class _AdaptiveNavigationShellState
       index: visited.indexOf(_selected),
       children: [
         for (final item in visited)
-          TickerMode(enabled: item == _selected, child: _navigator(item)),
+          FocusScope(
+            node: _tabFocusScopes.putIfAbsent(
+              item,
+              () => FocusScopeNode(debugLabel: 'navigation_tab_${item.name}'),
+            ),
+            canRequestFocus:
+                item == _selected ||
+                item == AppDestination.home &&
+                    (_activeModals[AppDestination.home] ?? false),
+            descendantsAreFocusable:
+                item == _selected ||
+                item == AppDestination.home &&
+                    (_activeModals[AppDestination.home] ?? false),
+            descendantsAreTraversable:
+                item == _selected ||
+                item == AppDestination.home &&
+                    (_activeModals[AppDestination.home] ?? false),
+            child: TickerMode(
+              enabled: item == _selected,
+              child: _navigator(item),
+            ),
+          ),
       ],
     );
 
@@ -620,14 +673,33 @@ class _AdaptiveNavigationShellState
         final showBottomBar = !wide && !keyboardOpen && showNavigation;
         final showRelease =
             showNavigation && !keyboardOpen && _releaseVersion != null;
+        final labelStyle = Theme.of(context).textTheme.labelSmall;
+        final labelWidth = (constraints.maxWidth - 32) / destinations.length;
+        var labelHeight = 0.0;
+        for (final item in destinations) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: destinationLabel(l10n, item),
+              style: labelStyle,
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            locale: Localizations.maybeLocaleOf(context),
+          )..layout(maxWidth: labelWidth.clamp(0, double.infinity));
+          if (painter.height > labelHeight) labelHeight = painter.height;
+          painter.dispose();
+        }
+        // Vertical padding, icon (including selected border), label gap.
+        final navigationHeight = 59.0 + labelHeight;
         final barClearance = showBottomBar
-            ? 120.0 + MediaQuery.paddingOf(context).bottom
+            ? 20.0 + MediaQuery.paddingOf(context).bottom + navigationHeight
             : showRelease
             ? 12.0 + MediaQuery.paddingOf(context).bottom
             : 0.0;
         final bottomClearance = barClearance + (showRelease ? 72 : 0);
         return NavigationShellScope(
           customize: () => _customize(destinations),
+          bottomClearance: bottomClearance,
           child: Stack(
             children: [
               Column(
@@ -672,10 +744,7 @@ class _AdaptiveNavigationShellState
                         Expanded(
                           child: ColoredBox(
                             color: colors.surface,
-                            child: Padding(
-                              padding: EdgeInsets.only(bottom: bottomClearance),
-                              child: body,
-                            ),
+                            child: body,
                           ),
                         ),
                       ],
@@ -816,19 +885,16 @@ class _AdaptiveNavigationShellState
                                           ),
                                           const SizedBox(height: 4),
                                           SizedBox(
-                                            height: 28,
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(
-                                                destinationLabel(
-                                                  l10n,
-                                                  destinations[position],
-                                                ),
-                                                textAlign: TextAlign.center,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .labelSmall,
+                                            height: labelHeight,
+                                            child: Text(
+                                              destinationLabel(
+                                                l10n,
+                                                destinations[position],
                                               ),
+                                              textAlign: TextAlign.center,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelSmall,
                                             ),
                                           ),
                                         ],

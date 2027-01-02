@@ -23,6 +23,7 @@ import '../utils/tank_type_utils.dart' as tank_type_utils;
 import '../models/notification_log.dart';
 import '../models/tank_notification.dart';
 import '../widgets/accessible_feedback.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 import '../widgets/notification_reschedule_picker.dart';
 import '../widgets/out_of_range_alerts_banner.dart';
 import 'dosing_logger_screen.dart';
@@ -123,6 +124,7 @@ class TankDetailsScreenState extends ConsumerState<TankDetailsScreen>
 
     return MainLayout(
       title: tank.name,
+      reserveNavigationSpace: false,
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -133,6 +135,7 @@ class TankDetailsScreenState extends ConsumerState<TankDetailsScreen>
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
+          bottomNavigationBar: navigationClearanceBar(context),
           appBar: AppBar(
             title: Text(
               tank.name,

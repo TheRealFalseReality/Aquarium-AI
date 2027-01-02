@@ -1304,7 +1304,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onTap: () async {
             await OnboardingScreen.reset();
             if (mounted) {
-              Navigator.pushNamed(context, '/onboarding');
+              Navigator.of(context, rootNavigator: true).pushNamed(
+                '/onboarding',
+              );
             }
           },
         ),
