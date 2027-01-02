@@ -13,6 +13,7 @@ import '../providers/purchase_provider.dart' show isFounderProvider;
 import '../providers/tank_provider.dart';
 import '../services/analytics_service.dart';
 import '../services/remote_config_service.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 
 class CreatePostScreen extends ConsumerStatefulWidget {
   final PostType? initialType;
@@ -235,6 +236,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     final imageUploadEnabled = RemoteConfigService.communityImageUploadEnabled;
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       appBar: AppBar(
         title: Text(
           _isEditing ? l10n.communityEditPost : l10n.communityCreatePost,

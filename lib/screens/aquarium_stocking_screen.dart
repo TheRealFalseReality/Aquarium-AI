@@ -37,6 +37,8 @@ class AquariumStockingScreenState
   String _selectedCategory = 'freshwater';
   String _selectedUnit = 'gallons';
   Map<String, List<String>>? _speciesSelections;
+  bool _requestCancelled = false;
+  int _screenRequestGeneration = 0;
   final InterstitialAdService _interstitialAdService = InterstitialAdService();
 
   @override
@@ -103,7 +105,9 @@ class AquariumStockingScreenState
         },
       );
 
-      ref
+      _requestCancelled = false;
+      _screenRequestGeneration++;
+      await ref
           .read(aquariumStockingProvider.notifier)
           .getStockingRecommendations(
             tankSize: tankSizeWithUnit,
@@ -550,8 +554,11 @@ class AquariumStockingScreenState
 
       // Show error dialog when a new error is received.
       if (next.error != null && previous?.error != next.error) {
+        final requestGeneration = _screenRequestGeneration;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
+          if (mounted &&
+              !_requestCancelled &&
+              requestGeneration == _screenRequestGeneration) {
             showAiErrorDialog(
               context,
               errorMessage: next.error!,
@@ -966,6 +973,7 @@ class AquariumStockingScreenState
 
     showDialog(
       context: context,
+      useRootNavigator: false,
       barrierDismissible: false,
       builder: (context) => PopScope(
         canPop: false, // Prevent back button during loading
@@ -989,8 +997,10 @@ class AquariumStockingScreenState
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: () {
+                        if (_requestCancelled) return;
+                        _requestCancelled = true;
+                        _screenRequestGeneration++;
                         ref.read(aquariumStockingProvider.notifier).cancel();
-                        Navigator.pop(context);
                       },
                       child: Text(l10n.cancel),
                     ),

@@ -15,6 +15,7 @@ import '../theme_colors.dart';
 import '../utils/storage_image_utils.dart';
 import '../screens/full_screen_image_screen.dart';
 import '../widgets/comment_tile.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 import '../widgets/post_card.dart';
 
 class CommunityPostScreen extends ConsumerStatefulWidget {
@@ -353,6 +354,7 @@ class _CommunityPostScreenState extends ConsumerState<CommunityPostScreen> {
     final isTankShowcase = widget.post.type == PostType.tankShowcase;
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       resizeToAvoidBottomInset: true,
       appBar: AppBar(title: Text(l10n.communityPostDetail)),
       body: Column(

@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:fish_ai/models/tank.dart';
 import 'package:fish_ai/screens/changelog_screen.dart';
 import 'package:fish_ai/screens/fish_compatibility_screen.dart';
 import 'package:fish_ai/screens/welcome_screen.dart';
 import 'package:fish_ai/l10n/app_localizations.dart';
 import 'package:fish_ai/providers/purchase_provider.dart';
+import 'package:fish_ai/widgets/adaptive_navigation_shell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +33,9 @@ void main() {
     });
 
     testWidgets('WelcomeScreen UI Test', (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -49,14 +56,16 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Verify that the 'Aquarium AI' title is displayed.
-      expect(find.text('Aquarium AI'), findsOneWidget);
+      // The app bar shows the current screen title.
+      expect(find.text('Welcome'), findsWidgets);
 
       // Tap on the 'AI Compatibility Tool' card and verify that it navigates to the correct screen.
       await tester.ensureVisible(find.text('AI Compatibility Tool'));
       await tester.tap(find.text('AI Compatibility Tool'));
       await tester.pumpAndSettle();
       expect(find.byType(FishCompatibilityScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('WelcomeScreen shows My Tanks section', (
@@ -86,11 +95,57 @@ void main() {
 
       // Should show call-to-action button
       expect(find.text('Create Your First Tank'), findsOneWidget);
+      expect(find.text('AI Chatbot'), findsWidgets);
+      expect(
+        tester.getTopLeft(find.text('AI Chatbot').first).dy,
+        greaterThan(tester.getTopLeft(find.text('Create Your First Tank')).dy),
+      );
 
       expect(
         tester.getTopLeft(find.text('Create Your First Tank')).dy,
         lessThan(tester.getTopLeft(find.byTooltip('Filter Cards')).dy),
       );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('saved tanks appear below the welcome header', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'user_tanks': jsonEncode([
+          Tank.create(name: 'Display Reef', type: 'marine').toJson(),
+        ]),
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: true, isLoading: false),
+              ),
+            ),
+          ],
+          child: _localizedApp(home: const WelcomeScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Display Reef'), findsOneWidget);
+      expect(find.text('AI Chatbot'), findsWidgets);
+      expect(
+        tester.getTopLeft(find.text('AI Chatbot').first).dy,
+        greaterThan(tester.getTopLeft(find.text('Display Reef')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Display Reef')).dy,
+        greaterThan(
+          tester
+              .getTopLeft(
+                find.text('Your intelligent assistant for all things aquatic.'),
+              )
+              .dy,
+        ),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Promotion dialog resets after 48 hours', (
@@ -105,6 +160,13 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            purchaseProvider.overrideWith(
+              (ref) => PurchaseNotifier.test(
+                const PurchaseState(adsRemoved: true, isLoading: false),
+              ),
+            ),
+          ],
           child: _localizedApp(
             home: Builder(
               builder: (context) {
@@ -123,6 +185,8 @@ void main() {
       // The dialog should be able to show again after 48 hours
       // This is a basic test structure - in a real scenario we'd need to mock the dialog
       expect(find.byType(WelcomeScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets(
@@ -136,7 +200,16 @@ void main() {
         });
 
         await tester.pumpWidget(
-          ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
+          ProviderScope(
+            overrides: [
+              purchaseProvider.overrideWith(
+                (ref) => PurchaseNotifier.test(
+                  const PurchaseState(adsRemoved: true, isLoading: false),
+                ),
+              ),
+            ],
+            child: _localizedApp(home: const WelcomeScreen()),
+          ),
         );
 
         // Wait for the dialog check timer
@@ -145,6 +218,8 @@ void main() {
 
         // The dialog should not show since less than 48 hours have passed
         expect(find.byType(WelcomeScreen), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 2));
       },
     );
 
@@ -188,8 +263,38 @@ void main() {
   });
 
   group('Changelog Banner Tests', () {
+    Widget bannerApp() {
+      final key = GlobalKey<NavigatorState>();
+      final observer = RootNavigationObserver();
+      return ProviderScope(
+        overrides: [
+          purchaseProvider.overrideWith(
+            (ref) => PurchaseNotifier.test(
+              const PurchaseState(adsRemoved: true, isLoading: false),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          navigatorKey: key,
+          navigatorObservers: [observer],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MaterialUiCompatibilityBridge(
+            child: AdaptiveNavigationShell(
+              rootNavigator: child!,
+              rootNavigatorKey: key,
+              rootObserver: observer,
+            ),
+          ),
+          home: const WelcomeScreen(),
+        ),
+      );
+    }
+
     setUp(() {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
       PackageInfo.setMockInitialValues(
         appName: 'Aquarium AI',
         packageName: 'com.test.app',
@@ -201,14 +306,16 @@ void main() {
 
     testWidgets('Banner shows on new app version', (WidgetTester tester) async {
       // No stored version → treat as new install / upgrade
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
 
-      await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner persists within 3-day window', (
@@ -219,14 +326,15 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'changelog_shown_version': '2.0.0',
         'changelog_banner_shown_at': oneDayAgo,
+        'api_key_dialog_never_show_again': true,
       });
 
-      await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner auto-dismisses after 3 days', (
@@ -237,11 +345,10 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'changelog_shown_version': '2.0.0',
         'changelog_banner_shown_at': fourDaysAgo,
+        'api_key_dialog_never_show_again': true,
       });
 
-      await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsNothing);
@@ -249,16 +356,18 @@ void main() {
       // Timestamp key should be cleaned up
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('changelog_banner_shown_at'), isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner dismisses via close button', (
       WidgetTester tester,
     ) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
 
-      await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
@@ -271,16 +380,23 @@ void main() {
       // Timestamp key should be cleaned up
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('changelog_banner_shown_at'), isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpWidget(bannerApp());
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.new_releases), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testWidgets('Banner tap navigates to ChangelogScreen', (
       WidgetTester tester,
     ) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'api_key_dialog_never_show_again': true,
+      });
 
-      await tester.pumpWidget(
-        ProviderScope(child: _localizedApp(home: const WelcomeScreen())),
-      );
+      await tester.pumpWidget(bannerApp());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.new_releases), findsOneWidget);
@@ -289,6 +405,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ChangelogScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
     });
   });
 }
