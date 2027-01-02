@@ -22,6 +22,7 @@ import '../theme_colors.dart';
 import '../utils/storage_image_utils.dart';
 import '../utils/tank_type_utils.dart';
 import '../widgets/post_card.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 
 // ─── Icon catalogue shared by view + edit ────────────────────────────────────
 
@@ -1096,6 +1097,7 @@ class _EditProfileScreenState extends ConsumerState<_EditProfileScreen> {
         _providerPhotoUrl != null && _providerPhotoUrl!.isNotEmpty;
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       appBar: AppBar(
         title: Text(l10n.profileEditTitle),
         centerTitle: true,

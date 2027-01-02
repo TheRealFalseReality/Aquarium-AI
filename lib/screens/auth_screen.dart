@@ -11,6 +11,7 @@ import '../services/analytics_service.dart';
 import '../services/app_check_service.dart';
 import '../services/auth_service.dart';
 import '../services/remote_config_service.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -221,6 +222,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       appBar: AppBar(
         title: Text(_isSignUp ? l10n.authSignUp : l10n.authSignIn),
         centerTitle: true,

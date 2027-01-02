@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../utils/storage_image_utils.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 
 class FullScreenImageScreen extends StatefulWidget {
   final String imageUrl;
@@ -73,6 +74,7 @@ class _FullScreenImageScreenState extends State<FullScreenImageScreen> {
     }
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
       appBar: AppBar(

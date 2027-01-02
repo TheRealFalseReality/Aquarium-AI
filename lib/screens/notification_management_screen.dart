@@ -11,6 +11,7 @@ import '../services/analytics_service.dart';
 import '../services/crashlytics_service.dart';
 import '../services/notification_service.dart';
 import '../widgets/accessible_feedback.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 
 class NotificationManagementScreen extends ConsumerStatefulWidget {
   final Tank tank;
@@ -103,6 +104,7 @@ class _NotificationManagementScreenState
     final smartInsights = _buildSmartScheduleInsights(currentTank, notifications);
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -847,6 +849,7 @@ class NotificationFormScreenState
     final isEditing = widget.existingNotification != null;
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       appBar: AppBar(
         title: Text(
           isEditing
