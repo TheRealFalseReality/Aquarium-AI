@@ -200,7 +200,7 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      responses.last.complete(
+      responses[1].complete(
         '{"recommendations":[{"title":"Late result","summary":"Summary",'
         '"coreFish":["Test Fish"],"otherDataBasedFish":[],"aiTankMatesSummary":"",'
         '"aiRecommendedTankMates":[]}]}',
