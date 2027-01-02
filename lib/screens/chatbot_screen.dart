@@ -536,98 +536,144 @@ class ChatbotScreenState extends ConsumerState<ChatbotScreen>
       title: l10n.aiChatbot,
       bottomNavigationBar: const AdBanner(),
       child: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 170),
-              itemCount: chatState.messages.length,
-              itemBuilder: (context, index) {
-                final item = chatState.messages[index];
-                if (item.isAd) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                    child: NativeAdWidget(),
-                  );
-                }
-                return MessageBubble(
-                  isUser: item.isUser,
-                  text: item.text,
-                  followUpQuestions: item.followUpQuestions,
-                  analysisResult: item.analysisResult,
-                  automationScript: item.automationScript,
-                  photoAnalysisResult: item.photoAnalysisResult,
-                  fishInfoResult: item.fishInfoResult,
-                  photoBytes: item.photoBytes,
-                  isError: item.isError,
-                  isRetryable: item.isRetryable,
-                  isApiKeyError: item.isApiKeyError,
-                  isQuotaError: item.isQuotaError,
-                  originalMessage: item.originalMessage,
-                );
-              },
-            ),
-            Positioned(
-              top: 4,
-              right: 4,
-              child: PopupMenuButton<String>(
-                tooltip: l10n.chatbotConversationsTitle,
-                onSelected: (value) {
-                  if (value == 'new_empty') {
-                    _showCreateConversationDialog(copyCurrentMessages: false);
-                  } else if (value == 'save_copy') {
-                    _showCreateConversationDialog(copyCurrentMessages: true);
-                  } else if (value == 'manage') {
-                    _openConversationManager();
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'manage',
-                    child: Row(
-                      children: [
-                        Flexible(child: Text(l10n.chatbotManageConversations)),
-                      ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.aiChatbot,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  PopupMenuItem(
-                    value: 'save_copy',
-                    child: Row(
-                      children: [
-                        Flexible(child: Text(l10n.chatbotSaveConversationCopy)),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'new_empty',
-                    child: Row(
-                      children: [
-                        Flexible(child: Text(l10n.chatbotNewConversation)),
-                      ],
-                    ),
+                  PopupMenuButton<String>(
+                    tooltip: l10n.chatbotConversationsTitle,
+                    onSelected: (value) {
+                      if (value == 'new_empty') {
+                        _showCreateConversationDialog(
+                          copyCurrentMessages: false,
+                        );
+                      } else if (value == 'save_copy') {
+                        _showCreateConversationDialog(
+                          copyCurrentMessages: true,
+                        );
+                      } else if (value == 'manage') {
+                        _openConversationManager();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: 'manage',
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(l10n.chatbotManageConversations),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'save_copy',
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(l10n.chatbotSaveConversationCopy),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'new_empty',
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(l10n.chatbotNewConversation),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    icon: const Icon(Icons.forum_outlined),
                   ),
                 ],
-                icon: const Icon(Icons.forum_outlined),
               ),
             ),
-            if (_expandedMenu != null)
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: () => setState(() => _expandedMenu = null),
-                  child: Container(color: Colors.transparent),
-                ),
-              ),
-            _composer(chatState),
-            Positioned(
-              bottom: 86,
-              right: 16,
-              child: AnimatedOpacity(
-                opacity: _showScrollButton ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 250),
-                child: FloatingActionButton.small(
-                  onPressed: _scrollToBottom,
-                  tooltip: 'Scroll to Latest',
-                  child: const Icon(Icons.arrow_downward_rounded),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Column(
+                  children: [
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+                            itemCount: chatState.messages.length,
+                            itemBuilder: (context, index) {
+                              final item = chatState.messages[index];
+                              if (item.isAd) {
+                                return const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 8,
+                                  ),
+                                  child: NativeAdWidget(),
+                                );
+                              }
+                              return MessageBubble(
+                                isUser: item.isUser,
+                                text: item.text,
+                                followUpQuestions: item.followUpQuestions,
+                                analysisResult: item.analysisResult,
+                                automationScript: item.automationScript,
+                                photoAnalysisResult: item.photoAnalysisResult,
+                                fishInfoResult: item.fishInfoResult,
+                                photoBytes: item.photoBytes,
+                                isError: item.isError,
+                                isRetryable: item.isRetryable,
+                                isApiKeyError: item.isApiKeyError,
+                                isQuotaError: item.isQuotaError,
+                                originalMessage: item.originalMessage,
+                              );
+                            },
+                          ),
+                          if (_expandedMenu != null)
+                            Positioned.fill(
+                              child: GestureDetector(
+                                onTap: () =>
+                                    setState(() => _expandedMenu = null),
+                                child: Container(color: Colors.transparent),
+                              ),
+                            ),
+                          if (_showScrollButton)
+                            Positioned(
+                              bottom: 12,
+                              right: 16,
+                              child: FloatingActionButton.small(
+                                onPressed: _scrollToBottom,
+                                tooltip: l10n.viewSection,
+                                child: const Icon(Icons.arrow_downward_rounded),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight,
+                      ),
+                      child: SingleChildScrollView(
+                        reverse: true,
+                        child: _composer(chatState, constraints.maxHeight),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -637,136 +683,107 @@ class ChatbotScreenState extends ConsumerState<ChatbotScreen>
     );
   }
 
-  Widget _composer(ChatState chatState) {
+  Widget _composer(ChatState chatState, double availableHeight) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final focused = _inputFocusNode.hasFocus;
     final loading = chatState.isLoading;
 
-    final gradient = LinearGradient(
-      colors: [cs.primary, cs.secondary, cs.tertiary],
-    );
-
-    return Positioned(
-      bottom: 0,
-      left: 0,
-      right: 0,
-      child: AbsorbPointer(
-        absorbing: loading,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.94),
-            border: Border(
-              top: BorderSide(
-                color: cs.outlineVariant.withOpacity(0.25),
-                width: 0.6,
+    return Container(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(
+          top: BorderSide(color: cs.outlineVariant.withOpacity(0.5)),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (loading)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () {
+                      ref.read(chatProvider.notifier).cancel();
+                    },
+                    child: Text(l10n.cancel),
+                  ),
+                ],
               ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.08),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
+          AbsorbPointer(
+            absorbing: loading,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: availableHeight * 0.3),
+              child: SingleChildScrollView(child: _suggestionMenu(context)),
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (loading)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Column(
-                    children: [
-                      const SizedBox(
-                        height: 32,
-                        width: 32,
-                        child: CircularProgressIndicator(strokeWidth: 3.2),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          ref.read(chatProvider.notifier).cancel();
-                        },
-                        child: Text(l10n.cancel),
-                      ),
-                    ],
-                  ),
-                ),
-              _suggestionMenu(context),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.all(1.6),
-                        decoration: BoxDecoration(
-                          gradient: gradient,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: focused
-                              ? [
-                                  BoxShadow(
-                                    color: cs.primary.withOpacity(0.35),
-                                    blurRadius: 18,
-                                    spreadRadius: 1,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ]
-                              : [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.08),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
+          AbsorbPointer(
+            absorbing: loading,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest.withOpacity(0.55),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: focused ? cs.primary : cs.outlineVariant,
+                          width: focused ? 2 : 1,
                         ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceVariant.withOpacity(0.6),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: TextField(
-                            controller: _inputController,
-                            focusNode: _inputFocusNode,
-                            minLines: 1,
-                            maxLines: 6,
-                            textInputAction: TextInputAction.newline,
-                            decoration: InputDecoration(
-                              hintText: 'Ask Aquarium AI anything...',
-                              border: InputBorder.none,
-                              hintStyle: TextStyle(
-                                color: cs.onSurface.withOpacity(0.45),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: availableHeight > 80
+                              ? availableHeight - 24
+                              : 56,
+                        ),
+                        child: TextField(
+                          controller: _inputController,
+                          focusNode: _inputFocusNode,
+                          minLines: 1,
+                          maxLines: 6,
+                          textInputAction: TextInputAction.newline,
+                          decoration: InputDecoration(
+                            hintText: l10n.askAIFollowUpHint,
+                            border: InputBorder.none,
+                            hintStyle: TextStyle(
+                              color: cs.onSurface.withOpacity(0.45),
                             ),
-                            onSubmitted: (_) => _sendCurrentMessage(),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                           ),
+                          onSubmitted: (_) => _sendCurrentMessage(),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    _AnimatedSendButton(
-                      controller: _sendIconController,
-                      onPressed: _sendCurrentMessage,
-                      disabled: _sending || loading,
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 10),
+                  _AnimatedSendButton(
+                    controller: _sendIconController,
+                    onPressed: _sendCurrentMessage,
+                    disabled: _sending || loading,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1067,68 +1084,71 @@ class _AnimatedSendButtonState extends State<_AnimatedSendButton> {
         _hover = false;
         _pressed = false;
       }),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) {
-          if (!widget.disabled) setState(() => _pressed = true);
-        },
-        onTapUp: (_) {
-          if (!widget.disabled) setState(() => _pressed = false);
-        },
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: widget.disabled ? null : widget.onPressed,
-        child: AnimatedScale(
-          duration: const Duration(milliseconds: 200),
-          scale: scale,
-          curve: Curves.easeOutCubic,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 240),
-            opacity: widget.disabled ? 0.55 : 1.0,
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: gradient,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: cs.primary.withOpacity(0.45),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 420),
-                  switchInCurve: Curves.easeOutBack,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) =>
-                      ScaleTransition(scale: animation, child: child),
-                  child: widget.disabled
-                      ? SizedBox(
-                          key: const ValueKey('progress'),
-                          width: 26,
-                          height: 26,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3,
-                            valueColor: AlwaysStoppedAnimation(cs.onPrimary),
-                          ),
-                        )
-                      : RotationTransition(
-                          key: const ValueKey('icon'),
-                          turns: Tween<double>(begin: 0, end: 1).animate(
-                            CurvedAnimation(
-                              parent: widget.controller,
-                              curve: Curves.elasticOut,
+      child: Tooltip(
+        message: AppLocalizations.of(context)!.askAI,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTapDown: (_) {
+            if (!widget.disabled) setState(() => _pressed = true);
+          },
+          onTapUp: (_) {
+            if (!widget.disabled) setState(() => _pressed = false);
+          },
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: widget.disabled ? null : widget.onPressed,
+          child: AnimatedScale(
+            duration: const Duration(milliseconds: 200),
+            scale: scale,
+            curve: Curves.easeOutCubic,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 240),
+              opacity: widget.disabled ? 0.55 : 1.0,
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  gradient: gradient,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: cs.primary.withOpacity(0.45),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 420),
+                    switchInCurve: Curves.easeOutBack,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) =>
+                        ScaleTransition(scale: animation, child: child),
+                    child: widget.disabled
+                        ? SizedBox(
+                            key: const ValueKey('progress'),
+                            width: 26,
+                            height: 26,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3,
+                              valueColor: AlwaysStoppedAnimation(cs.onPrimary),
+                            ),
+                          )
+                        : RotationTransition(
+                            key: const ValueKey('icon'),
+                            turns: Tween<double>(begin: 0, end: 1).animate(
+                              CurvedAnimation(
+                                parent: widget.controller,
+                                curve: Curves.elasticOut,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.send_rounded,
+                              color: cs.onPrimary,
+                              size: 26,
                             ),
                           ),
-                          child: Icon(
-                            Icons.send_rounded,
-                            color: cs.onPrimary,
-                            size: 26,
-                          ),
-                        ),
+                  ),
                 ),
               ),
             ),
@@ -1221,12 +1241,10 @@ class MessageBubble extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final bubbleColor = isUser
-        ? cs.primaryContainer.withOpacity(0.85)
-        : Theme.of(context).cardColor.withOpacity(0.95);
+    final bubbleColor = isUser ? cs.primaryContainer : cs.surfaceContainerLow;
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       child: Column(
         crossAxisAlignment: isUser
             ? CrossAxisAlignment.end
@@ -1268,7 +1286,11 @@ class MessageBubble extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      constraints: const BoxConstraints(maxWidth: 680),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
                         color: bubbleColor,
                         borderRadius: BorderRadius.only(
@@ -1334,18 +1356,18 @@ class MessageBubble extends ConsumerWidget {
                                             12,
                                           ),
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(
+                                            const Icon(
                                               Icons.zoom_in,
                                               size: 12,
                                               color: Colors.white,
                                             ),
-                                            SizedBox(width: 4),
+                                            const SizedBox(width: 4),
                                             Text(
-                                              'View',
-                                              style: TextStyle(
+                                              l10n.viewSection,
+                                              style: const TextStyle(
                                                 fontSize: 11,
                                                 color: Colors.white,
                                                 fontWeight: FontWeight.w600,
@@ -1374,7 +1396,7 @@ class MessageBubble extends ConsumerWidget {
               child: IconButton(
                 icon: const Icon(Icons.share_outlined, size: 16),
                 onPressed: () => shareChatResponse(text),
-                tooltip: 'Share response',
+                tooltip: l10n.profileShare,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),

@@ -87,10 +87,17 @@ class AquariumStockingState {
 
 class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
   final Ref ref;
+  final Future<String?> Function(String prompt)? _responseGenerator;
+  int _requestGeneration = 0;
 
-  AquariumStockingNotifier(this.ref) : super(AquariumStockingState());
+  AquariumStockingNotifier(
+    this.ref, {
+    Future<String?> Function(String prompt)? responseGenerator,
+  }) : _responseGenerator = responseGenerator,
+       super(AquariumStockingState());
 
   void cancel() {
+    _requestGeneration++;
     state = state.copyWith(isLoading: false, clearError: true);
   }
 
@@ -118,6 +125,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
     required String userNotes,
     Map<String, List<String>>? speciesSelections,
   }) async {
+    final requestGeneration = ++_requestGeneration;
     state = state.copyWith(
       isLoading: true,
       clearError: true,
@@ -169,11 +177,13 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         isFounder: isFounder,
         isSignedIn: isSignedIn,
       );
+      if (requestGeneration != _requestGeneration) return;
       if (result == DevRateLimitResult.minuteLimitReached) {
         final secs = await DevRateLimiter.secondsUntilNextSlot(
           isFounder: isFounder,
           isSignedIn: isSignedIn,
         );
+        if (requestGeneration != _requestGeneration) return;
         state = state.copyWith(
           error:
               '⏱️ Free-tier limit reached ($maxPerMin requests/min). Please wait $secs second${secs == 1 ? '' : 's'} or add your own Groq API key in Settings.',
@@ -208,10 +218,13 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
 
     // Trigger reCAPTCHA v3 App Check verification on web before the AI call.
     await AppCheckService.requestToken();
+    if (requestGeneration != _requestGeneration) return;
 
     try {
       String? responseText;
-      if (models.activeProvider == AIProvider.gemini) {
+      if (_responseGenerator != null) {
+        responseText = await _responseGenerator(prompt);
+      } else if (models.activeProvider == AIProvider.gemini) {
         if (models.geminiApiKey.isEmpty) {
           throw Exception(
             'Gemini API Key not set. Please go to settings to add your API key.',
@@ -260,6 +273,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         }
       }
 
+      if (requestGeneration != _requestGeneration) return;
       if (responseText == null) {
         throw Exception(
           'Received no response from the AI service after multiple retries.',
@@ -323,6 +337,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         finalRecs.add(allGeneratedRecs.first);
       }
 
+      if (requestGeneration != _requestGeneration) return;
       if (finalRecs.isNotEmpty) {
         state = state.copyWith(
           recommendations: finalRecs,
@@ -355,6 +370,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         );
       }
     } catch (e) {
+      if (requestGeneration != _requestGeneration) return;
       final errorStr = e.toString();
       final isApiKeyErr = ApiErrorHandler.isApiKeyError(errorStr);
       final isQuotaErr = ApiErrorHandler.isQuotaError(errorStr);
@@ -362,6 +378,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
       if (!isApiKeyErr && models.usingDeveloperGroqKeyForText) {
         await DevRateLimiter.undoLastRequest();
       }
+      if (requestGeneration != _requestGeneration) return;
       final errorMessage = ApiErrorHandler.getFriendlyErrorMessage(errorStr);
       state = state.copyWith(
         error: errorMessage,
@@ -378,6 +395,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
     required Tank tank,
     String additionalNotes = '',
   }) async {
+    final requestGeneration = ++_requestGeneration;
     state = state.copyWith(
       isLoading: true,
       clearError: true,
@@ -437,11 +455,13 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         isFounder: isFounder,
         isSignedIn: isSignedIn,
       );
+      if (requestGeneration != _requestGeneration) return;
       if (result == DevRateLimitResult.minuteLimitReached) {
         final secs = await DevRateLimiter.secondsUntilNextSlot(
           isFounder: isFounder,
           isSignedIn: isSignedIn,
         );
+        if (requestGeneration != _requestGeneration) return;
         state = state.copyWith(
           error:
               '⏱️ Free-tier limit reached ($maxPerMin requests/min). Please wait $secs second${secs == 1 ? '' : 's'} or add your own Groq API key in Settings.',
@@ -514,10 +534,13 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
 
     // Trigger reCAPTCHA v3 App Check verification on web before the AI call.
     await AppCheckService.requestToken();
+    if (requestGeneration != _requestGeneration) return;
 
     try {
       String? responseText;
-      if (models.activeProvider == AIProvider.gemini) {
+      if (_responseGenerator != null) {
+        responseText = await _responseGenerator(prompt);
+      } else if (models.activeProvider == AIProvider.gemini) {
         if (models.geminiApiKey.isEmpty) {
           throw Exception(
             'Gemini API Key not set. Please go to settings to add your API key.',
@@ -566,6 +589,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         }
       }
 
+      if (requestGeneration != _requestGeneration) return;
       if (responseText == null) {
         throw Exception(
           'Received no response from the AI service after multiple retries.',
@@ -635,6 +659,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         finalRecs.add(allGeneratedRecs.first);
       }
 
+      if (requestGeneration != _requestGeneration) return;
       if (finalRecs.isNotEmpty) {
         state = state.copyWith(
           recommendations: finalRecs,
@@ -663,6 +688,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
         );
       }
     } catch (e) {
+      if (requestGeneration != _requestGeneration) return;
       final errorStr = e.toString();
       final isApiKeyErr = ApiErrorHandler.isApiKeyError(errorStr);
       final isQuotaErr = ApiErrorHandler.isQuotaError(errorStr);
@@ -670,6 +696,7 @@ class AquariumStockingNotifier extends StateNotifier<AquariumStockingState> {
       if (!isApiKeyErr && models.usingDeveloperGroqKeyForText) {
         await DevRateLimiter.undoLastRequest();
       }
+      if (requestGeneration != _requestGeneration) return;
       final errorMessage = ApiErrorHandler.getFriendlyErrorMessage(errorStr);
       state = state.copyWith(
         error: errorMessage,
