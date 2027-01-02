@@ -388,7 +388,16 @@ class _AdaptiveNavigationShellState
       final navigator = destination == AppDestination.home
           ? widget.rootNavigatorKey.currentState
           : _navigatorKeys[destination]?.currentState;
-      navigator?.popUntil((route) => route.isFirst);
+      if (navigator != null) {
+        navigator.popUntil((route) {
+          if (route.isFirst) return true;
+          if (route.popDisposition == RoutePopDisposition.doNotPop) {
+            navigator.maybePop();
+            return true;
+          }
+          return false;
+        });
+      }
       return;
     }
     AnalyticsService.logNavigation(
