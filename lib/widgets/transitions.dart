@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class FadeSlideRoute<T> extends PageRouteBuilder<T> {
   final Widget page;
 
-  FadeSlideRoute({required this.page})
+  FadeSlideRoute({required this.page, super.settings})
     : super(
         pageBuilder: (context, animation, secondaryAnimation) => page,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {

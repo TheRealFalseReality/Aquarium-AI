@@ -17,6 +17,7 @@ import '../services/fish_data_service.dart';
 import '../utils/tank_harmony_calculator.dart';
 import '../utils/tank_type_utils.dart';
 import '../widgets/accessible_feedback.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 import '../widgets/modern_chip.dart';
 import '../widgets/tag_picker_dialog.dart';
 
@@ -671,6 +672,7 @@ class TankCreationScreenState extends ConsumerState<TankCreationScreen>
     final tankState = ref.watch(tankProvider);
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       body: Column(
         children: [
           // Sticky Header

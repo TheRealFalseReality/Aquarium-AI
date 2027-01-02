@@ -11,6 +11,7 @@ import '../models/tank.dart';
 import '../providers/tank_provider.dart';
 import '../services/analytics_service.dart';
 import '../services/fish_data_service.dart';
+import '../widgets/adaptive_navigation_shell.dart';
 import 'tank_creation_screen.dart' show InhabitantDialog;
 
 /// Dedicated screen for viewing and editing details of a single tank inhabitant.
@@ -432,6 +433,7 @@ class _TankInhabitantScreenState extends ConsumerState<TankInhabitantScreen> {
     final imageUrl = _resolveImageUrl(inhabitant, tank, fishData);
 
     return Scaffold(
+      bottomNavigationBar: navigationClearanceBar(context),
       appBar: AppBar(
         title: Text(inhabitant.customName),
         actions: [
