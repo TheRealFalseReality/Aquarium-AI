@@ -686,6 +686,7 @@ class _AdaptiveNavigationShellState
                       borderRadius: BorderRadius.circular(20),
                       clipBehavior: Clip.antiAlias,
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(
                             child: InkWell(
@@ -852,7 +853,7 @@ class StartupDestinationSetting extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: DropdownButtonFormField<AppDestination>(
-          key: ValueKey(preferences.startupDestination),
+          key: ValueKey(preferences),
           initialValue: preferences.startupDestination,
           isExpanded: true,
           decoration: InputDecoration(
